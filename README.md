@@ -43,7 +43,7 @@ are never invented — the page says so where they will go.
 A tailored bottleneck diagnosis report + every remaining settings row (in-game, driver, Windows)
 with values and reasons. No executable files: a single HTML file that runs in the browser.
 
-- **KR — Kmong ₩9,900 (first option on the Korean page)**: the listing is being prepared; no KR
+- **KR — Kmong ₩10,000 (first option on the Korean page)**: the listing is being prepared; no KR
   checkout button is rendered yet. When the listing is live the button opens in that card.
 - **Global — Ko-fi $9.99** (card / PayPal, instant): https://ko-fi.com/s/d8d78fecea
 - Digital file (single HTML): no refunds after purchase — check the free diagnosis first

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TESS FPS Optimizer — 1분 병목 진단 (무료)</title>
-<meta name="description" content="게임·CPU·GPU·메모리를 고르면 1080p 경쟁 세팅 기준 병목과 예상 프레임을 1분 안에 계산합니다. 진단과 인게임 핵심 3행은 무료, 전체 세팅표(20~25행)와 원클릭 .bat은 유료 버전.">
+<title>TESS FPS 진단 리포트 — 내 사양 병목 1분 진단 (무료)</title>
+<meta name="description" content="내 사양(게임·CPU·GPU·메모리·해상도·모니터)을 고르면 병목과 예상 FPS 범위, 맞춤 세팅표를 1분 안에 계산합니다. 진단과 인게임 3행, 안전 .bat 코드 전체는 무료로 공개합니다.">
 <link rel="canonical" href="https://pixelrush-ai.github.io/tess-fps-optimizer/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="TESS FPS Optimizer — 1분 병목 진단">
-<meta property="og:description" content="사양을 그대로 두고 프레임타임만 다시 짠다. 병목·1% Low·권장 상한을 무료로 계산합니다.">
+<meta property="og:title" content="TESS FPS 진단 리포트 — 내 사양 병목 1분 진단">
+<meta property="og:description" content="내 사양의 병목과 예상 FPS 범위를 무료로 진단하고 맞춤 세팅표를 받습니다. 안전 .bat 코드는 구매 전에 전체 공개합니다.">
 <meta property="og:url" content="https://pixelrush-ai.github.io/tess-fps-optimizer/">
 <meta property="og:image" content="https://pixelrush-ai.github.io/tess-fps-optimizer/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -236,7 +236,16 @@ tr.sumrow b{color:var(--lime);font-weight:500}
 
 .lockblock{position:relative}
 .lockblock > .veil{top:0;bottom:0;height:auto}
-.lockedbody{filter:blur(3px);opacity:.5;user-select:none;pointer-events:none}
+.lockedbody td.val,.lockedbody td.why{filter:blur(4px);opacity:.55;user-select:none;pointer-events:none}
+.lockedbody td.item{color:#AEB6C3}
+tbody.namesonly td.item{color:#AEB6C3}
+td.val.masked,td.why.masked{color:var(--dim)}
+.lockbar{display:inline-block;height:9px;border-radius:2px;background:linear-gradient(90deg,#262C36 0%,#3A4250 50%,#262C36 100%);vertical-align:middle;filter:blur(1.2px)}
+td.val .lockbar{width:56px}
+td.why .lockbar{width:min(100%,150px)}
+td.val .lk,td.why .lk{font-size:10px;margin-right:6px;opacity:.7}
+.unlockpanel{display:flex;justify-content:center;padding:18px 14px;border-top:1px solid var(--line);background:linear-gradient(180deg,#0F1216,#12151A)}
+.unlockpanel .veilbox{box-shadow:none;width:min(620px,100%)}
 .veil{
   position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;
   background:linear-gradient(180deg,rgba(11,13,16,.35) 0%,rgba(11,13,16,.92) 30%,rgba(11,13,16,.96) 100%);
@@ -332,6 +341,56 @@ pre.code .str{color:#C8FF00}
 .mono{font-family:var(--mono)}
 .hide{display:none !important}
 
+/* ---------- v2: estimate note, current FPS compare, pre-diagnosis, hash ---------- */
+.estwrap{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.estnote{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--amber);border:1px solid rgba(255,176,32,.45);padding:3px 7px;white-space:nowrap;margin-bottom:8px}
+.bignum.range{font-size:46px}
+.curcmp{margin-top:12px;border:1px solid var(--line2);background:#0F1216;padding:10px 12px}
+.curcmp .cchead{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
+.curcmp .cchead b{color:var(--text);font-weight:600;font-size:12px}
+.curcmp .cchead .vs{color:var(--dim)}
+.curcmp .ccv{margin-top:6px;font-size:11.5px;line-height:1.55}
+.curcmp .cctrack{position:relative;height:6px;background:#1C2129;margin-top:9px}
+.curcmp .ccband{position:absolute;top:0;bottom:0;background:rgba(200,255,0,.32);border-left:1px solid var(--lime);border-right:1px solid var(--lime)}
+.curcmp .ccmark{position:absolute;top:-4px;width:2px;height:14px;background:var(--text)}
+.curcmp .ccscale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:8.5px;color:var(--dim);margin-top:4px}
+.curcmp.hint{border-style:dashed;background:transparent}
+.curcmp.hint .ccv{color:var(--dim)}
+.prediag{border:1px dashed var(--line2);background:var(--surface);padding:26px 22px}
+.prediag .pdno{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--lime)}
+.prediag h3{margin-top:8px;font-size:18px;font-weight:700;letter-spacing:-.02em}
+.prediag p{margin-top:8px;font-size:12.5px;color:var(--muted);line-height:1.65;max-width:660px}
+.prediag .pdsteps{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.prediag .pdsteps span{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--muted);border:1px solid var(--line);padding:4px 8px}
+.prediag .pdsteps span.on{color:var(--lime);border-color:rgba(200,255,0,.45)}
+.prediag .pdhint{margin-top:14px;font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.04em;line-height:1.7}
+.bathash{margin-top:10px;border:1px solid var(--line);background:#0A0C0F;padding:8px 10px}
+.bathash .hl{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--dim);line-height:1.5}
+.bathash code{display:block;margin-top:4px;font-family:var(--mono);font-size:10.5px;color:var(--lime);word-break:break-all;line-height:1.5}
+.batopen{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.batopen .note{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;color:var(--dim);line-height:1.5}
+.fpsinput{margin-top:12px;border-top:1px dashed #1E232B;padding-top:10px;display:grid;gap:5px}
+.fpsinput label{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--muted)}
+.fpsinput input{width:100%;background:#0A0C0F;border:1px solid var(--line2);color:var(--text);font-family:var(--mono);font-size:13px;padding:8px 10px;outline:none}
+.fpsinput input:focus{border-color:var(--lime)}
+.fpsinput .fh{font-family:var(--mono);font-size:9px;letter-spacing:.04em;color:var(--dim);line-height:1.5}
+
+/* ---------- v2: TESS real-PC + creator + buy policy ---------- */
+.tesspc{background:var(--surface);border:1px solid var(--line);padding:18px}
+.tesspc .specgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.tesspc .cell{background:#15181E;padding:10px 12px}
+.tesspc .cell .k{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--dim)}
+.tesspc .cell .v{margin-top:3px;font-size:12.5px;color:#DCE1E8;font-weight:600}
+.tesspc .note{margin-top:12px;font-size:12px;color:var(--muted);line-height:1.65}
+.tesspc .note b{color:var(--amber);font-weight:600}
+.creator{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px dashed #1E232B}
+.creator .ctext{flex:1 1 420px;font-size:12.5px;color:#C3CAD5;line-height:1.65}
+.creator .ctext b{color:var(--text)}
+.buystatus{margin-top:auto;border:1px dashed var(--line2);background:#101317;padding:12px 12px;font-size:11.5px;color:var(--muted);line-height:1.65}
+.buystatus b{color:var(--text);font-weight:600}
+.policyline{margin-top:14px;display:grid;gap:4px;font-size:11.5px;color:var(--muted);line-height:1.65}
+.policyline b{color:#C9D0DA;font-weight:600}
+
 @media(max-width:980px){
   .grid3{grid-template-columns:1fr}
   .cfg{grid-template-columns:1fr}
@@ -349,8 +408,11 @@ pre.code .str{color:#C8FF00}
   .hero{padding:34px 0 26px}
   .hero h1{font-size:25px}
   .price .pbtn{flex:1 1 100%}
-  col.c-idx{width:0}
-  th:nth-child(1),td:nth-child(1){display:none}
+  col.c-idx{width:22px}
+  col.c-item{width:36%}
+  col.c-val{width:26%}
+  th:nth-child(1){font-size:0;padding:8px 4px}
+  td.idx{font-size:9px;padding:11px 4px 9px 6px}
   td{padding:9px 8px;font-size:11.5px}
   th{padding:8px}
   td.why{font-size:11px}
@@ -358,8 +420,11 @@ pre.code .str{color:#C8FF00}
   .fchip{flex:none}
   .optlist{max-height:330px;padding-right:2px}
   .opts .optgroup{padding-bottom:5px}
+  .bignum.range{font-size:34px}
+  .tesspc .specgrid{grid-template-columns:1fr}
 }
 
+/* ---------- landing only ---------- */
 /* ---------- landing only ---------- */
 .cta-mini{
   font-family:var(--mono);font-size:10px;letter-spacing:.12em;padding:7px 12px;
@@ -412,15 +477,15 @@ pre.code .str{color:#C8FF00}
       <span class="mark"></span>
       <span class="wordmark">TESS</span>
       <span class="div"></span>
-      <span class="sub" id="brandSub">FPS OPTIMIZER</span>
-      <span class="build previewtag" id="buildTag">FREE PREVIEW</span>
+      <span class="sub" id="brandSub">FPS DIAGNOSIS</span>
+      <span class="build previewtag" id="buildTag">FREE</span>
     </div>
     <div class="tools">
       <div class="lang" role="group" aria-label="Language">
         <button id="btnKR" type="button" aria-pressed="true" data-lang="kr">KR</button>
         <button id="btnEN" type="button" aria-pressed="false" data-lang="en">EN</button>
       </div>
-      <a class="cta-mini" href="#buy" id="topBuy">PRO 세팅표 + .bat</a>
+      <a class="cta-mini" href="#buy" id="topBuy">PRO 진단 리포트</a>
     </div>
   </div>
 </header>
@@ -429,7 +494,7 @@ pre.code .str{color:#C8FF00}
   <section class="hero">
     <div class="hero-top">
       <div>
-        <div class="eyebrow"><span class="sq"></span><b>TESS</b> / FPS DIAGNOSTIC CONSOLE <span style="color:#333A45">|</span> KR · EN</div>
+        <div class="eyebrow"><span class="sq"></span><b>TESS</b> / FPS BOTTLENECK DIAGNOSIS <span style="color:#333A45">|</span> KR · EN</div>
         <h1 id="h1"></h1>
         <p class="lede" id="lede"></p>
       </div>
@@ -465,107 +530,146 @@ pre.code .str{color:#C8FF00}
   </div>
 
   <section id="report">
-    <div class="grid3">
-      <div class="card">
-        <div class="clabel" id="lblPerf"></div>
-        <div class="bignum" id="avgFps">—<span class="u">FPS</span></div>
-        <div class="bigsub">
-          <div id="subLow"></div>
-          <div id="subFt"></div>
-          <div id="subTick"></div>
+    <div class="prediag" id="preDiag"></div>
+    <div id="repWrap" style="display:none">
+      <div class="grid3">
+        <div class="card">
+          <div class="clabel" id="lblPerf"></div>
+          <div class="estwrap">
+            <div class="bignum range" id="avgFps">—</div>
+            <span class="estnote" id="estNote"></span>
+          </div>
+          <div class="bigsub">
+            <div id="subLow"></div>
+            <div id="subFt"></div>
+            <div id="subTick"></div>
+          </div>
+          <div class="curcmp" id="curCmp"></div>
+          <div class="vtext" id="verdictText"></div>
+          <div class="vtags" id="vtags"></div>
         </div>
-        <div class="vtext" id="verdictText"></div>
-        <div class="vtags" id="vtags"></div>
+        <div class="card">
+          <div class="clabel" id="lblBalance"></div>
+          <div class="bar hot" id="barCpu">
+            <div class="t"><span>CPU</span><b id="cpuPct">—</b></div>
+            <div class="track"><div class="fill" id="cpuFill"></div></div>
+            <div class="note" id="cpuNote"></div>
+          </div>
+          <div class="bar cold" id="barGpu">
+            <div class="t"><span>GPU</span><b id="gpuPct">—</b></div>
+            <div class="track"><div class="fill" id="gpuFill"></div></div>
+            <div class="note" id="gpuNote"></div>
+          </div>
+          <div class="honest" id="honestBox"></div>
+        </div>
+        <div class="card">
+          <div class="clabel" id="lblTarget"></div>
+          <div class="tgtwrap">
+            <div class="tgtrow"><span id="tgRefreshL"></span><b id="tgRefresh"></b></div>
+            <div class="tgtrow"><span id="tgEstL"></span><b id="tgEst"></b></div>
+            <div class="tgtrow"><span id="tgGapL"></span><b id="tgGap"></b></div>
+            <div class="tgtrow"><span id="tgCapL"></span><b id="tgCap"></b></div>
+          </div>
+          <div class="clabel" style="margin-top:16px" id="lblNext"></div>
+          <ul class="nextlist" id="nextList"></ul>
+        </div>
       </div>
-      <div class="card">
-        <div class="clabel" id="lblBalance"></div>
-        <div class="bar hot" id="barCpu">
-          <div class="t"><span>CPU</span><b id="cpuPct">—</b></div>
-          <div class="track"><div class="fill" id="cpuFill"></div></div>
-          <div class="note" id="cpuNote"></div>
-        </div>
-        <div class="bar cold" id="barGpu">
-          <div class="t"><span>GPU</span><b id="gpuPct">—</b></div>
-          <div class="track"><div class="fill" id="gpuFill"></div></div>
-          <div class="note" id="gpuNote"></div>
-        </div>
-        <div class="honest" id="honestBox"></div>
-      </div>
-      <div class="card">
-        <div class="clabel" id="lblTarget"></div>
-        <div class="tgtwrap">
-          <div class="tgtrow"><span id="tgRefreshL"></span><b id="tgRefresh"></b></div>
-          <div class="tgtrow"><span id="tgEstL"></span><b id="tgEst"></b></div>
-          <div class="tgtrow"><span id="tgGapL"></span><b id="tgGap"></b></div>
-          <div class="tgtrow"><span id="tgCapL"></span><b id="tgCap"></b></div>
-        </div>
-        <div class="clabel" style="margin-top:16px" id="lblNext"></div>
-        <ul class="nextlist" id="nextList"></ul>
-      </div>
-    </div>
 
-    <div class="tablecard" id="tableCard">
-      <div class="tc-head">
-        <h3 id="tableTitle"></h3>
-        <span class="count" id="tableCount"></span>
-        <div class="right" id="tableTags"></div>
+      <div class="tablecard" id="tableCard">
+        <div class="tc-head">
+          <h3 id="tableTitle"></h3>
+          <span class="count" id="tableCount"></span>
+          <div class="right" id="tableTags"></div>
+        </div>
+        <div id="tableHost" style="position:relative"></div>
       </div>
-      <div id="tableHost" style="position:relative"></div>
-    </div>
 
-    <div class="batcard" id="batCard">
-      <div class="bat-head">
-        <h3 id="batTitle"></h3>
-        <span class="fname" id="batName">—</span>
-        <div class="right" id="batActions"></div>
-      </div>
-      <div class="batwrap">
-        <div class="batbody" id="batBody">
-          <div class="step8" id="batSteps"></div>
-          <div>
-            <div class="safeline" id="batSafe"></div>
-            <div style="margin-top:12px" id="batMeta"></div>
+      <div class="batcard" id="batCard">
+        <div class="bat-head">
+          <h3 id="batTitle"></h3>
+          <span class="fname" id="batName">—</span>
+          <span class="previewtag" id="batSub"></span>
+          <div class="right" id="batActions"></div>
+        </div>
+        <div class="batwrap">
+          <div class="batbody" id="batBody">
+            <div class="step8" id="batSteps"></div>
+            <div>
+              <div class="safeline" id="batSafe"></div>
+              <div class="bathash"><div class="hl" id="batHashLbl"></div><code id="batHash">—</code></div>
+              <div style="margin-top:10px" id="batMeta"></div>
+            </div>
           </div>
         </div>
-        <div class="veil" id="batVeil" style="display:flex"><div class="veilbox" id="batVeilBox"></div></div>
       </div>
     </div>
-
-    <div class="section-head" id="buyHead">
-      <span class="no">03</span><h2 id="buyTitle"></h2><span class="rule"></span>
-      <span class="chip mono" id="buyChip">₩9,900 · $9.99</span>
-    </div>
-
-    <section id="buy">
-      <div class="buygrid">
-        <div class="buycard primary" id="cardKr">
-          <div class="tagline" id="krTag"></div>
-          <div class="p">₩9,900<small>VAT 포함</small></div>
-          <div class="sub" id="krSub"></div>
-          <ul id="krList"></ul>
-          <button class="btn" type="button" id="kmongBtn"></button>
-          <div class="note" id="krNote"></div>
-        </div>
-        <div class="buycard" id="cardEn">
-          <div class="tagline" id="enTag"></div>
-          <div class="p">$9.99<small>USD</small></div>
-          <div class="sub" id="enSub"></div>
-          <ul id="enList"></ul>
-          <a class="btn ghost" href="https://ko-fi.com/s/d8d78fecea" target="_blank" rel="noopener" id="kofiBtn"></a>
-          <div class="note" id="enNote"></div>
-        </div>
-      </div>
-      <div class="honestline" id="buyHonest"></div>
-    </section>
-
-    <div class="landingfoot">
-      <span><b id="f1"></b> <span id="f1v"></span></span>
-      <span><b id="f2"></b> <span id="f2v"></span></span>
-      <span><b id="f3"></b> <a href="https://ko-fi.com/s/d8d78fecea" target="_blank" rel="noopener" id="f3v"></a></span>
-    </div>
-    <p class="disclaimer" id="disclaimer"></p>
   </section>
+
+  <section id="tesspc">
+    <div class="section-head">
+      <span class="no">03</span><h2 id="tessTitle"></h2><span class="rule"></span>
+      <span class="chip mono">TESS · 5600X + RTX 3070</span>
+    </div>
+    <div class="tesspc">
+      <div class="specgrid" id="tessSpecs"></div>
+      <p class="note" id="tessNote"></p>
+      <div class="creator">
+        <div class="ctext" id="creatorText"></div>
+        <a class="btn ghost" id="ytLink" href="https://www.youtube.com/@TessFPS" target="_blank" rel="noopener"></a>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-head" id="buyHead">
+    <span class="no">04</span><h2 id="buyTitle"></h2><span class="rule"></span>
+    <span class="chip mono" id="buyChip"></span>
+  </div>
+
+  <section id="buy">
+    <div class="buygrid">
+      <div class="buycard primary" id="cardKo">
+        <div class="tagline" id="koTag"></div>
+        <div class="p">$9.99<small>USD</small></div>
+        <div class="sub" id="koSub"></div>
+        <ul id="koList"></ul>
+        <a class="btn" href="https://ko-fi.com/s/d8d78fecea" target="_blank" rel="noopener" id="kofiBtn"></a>
+        <div class="note" id="koNote"></div>
+      </div>
+      <div class="buycard" id="cardKr">
+        <div class="tagline" id="krTag"></div>
+        <div class="p">₩9,900<small id="krVat"></small></div>
+        <div class="sub" id="krSub"></div>
+        <ul id="krList"></ul>
+        <div class="buystatus" id="krStatus"></div>
+      </div>
+    </div>
+    <div class="policyline" id="policyLine"></div>
+    <div class="honestline" id="buyHonest"></div>
+  </section>
+
+  <div class="landingfoot">
+    <span><b id="f1"></b> <span id="f1v"></span></span>
+    <span><b id="f2"></b> <span id="f2v"></span></span>
+    <span><b id="f3"></b> <a href="https://www.youtube.com/@TessFPS" target="_blank" rel="noopener" id="f3v"></a></span>
+    <span><b id="f4"></b> <a href="https://ko-fi.com/tessfps" target="_blank" rel="noopener" id="f4v"></a></span>
+  </div>
+  <p class="disclaimer" id="disclaimer"></p>
 </main>
+
+<div class="modal" id="codeModal" aria-hidden="true">
+  <div class="mbox" role="doc" aria-label="Batch script preview">
+    <div class="mh">
+      <h3 id="codeTitle"></h3>
+      <span class="mono" id="codeMeta" style="font-size:10px;color:var(--muted)"></span>
+      <button class="x" id="codeClose" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="mb"><pre class="code" id="codeBody"></pre></div>
+    <div class="mf">
+      <button class="btn ghost" id="codeCopy" type="button"></button>
+      <span class="demo-note" id="codeNote"></span>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -573,17 +677,23 @@ pre.code .str{color:#C8FF00}
 "use strict";
 
 /* =====================================================================
-   TESS FPS Optimizer — FREE PREVIEW (GitHub Pages)
-   무료 진단 + 인게임 핵심 3행까지. 유료 .bat 생성기와 라이선스 로직은
-   이 파일에 존재하지 않는다.
+   TESS FPS 진단 리포트 — 무료 빌드 (GitHub Pages)
+
+   무료로 여는 것: 병목 진단 · 예상 FPS 범위 · 인게임 핵심 3행 ·
+   안전 .bat 전체 코드(다운로드는 PRO 파일 포함) · 잠긴 행의 항목명.
+   유료(PRO)에만 있는 것: 잠긴 행의 권장 값과 이유. 이 파일에는
+   잠긴 행의 값 · 이유 문장이 들어 있지 않다.
    ===================================================================== */
 
 /* ---------------- 판매 링크 (여기만 고치면 됨) ---------------- */
 const BUY = {
-  kmong: '',                              // 크몽 상품 등록 후 https://kmong.com/gig/XXXXXX
-  kofi:  'https://ko-fi.com/s/d8d78fecea'
+  kmong: '',                              // 크몽 상품 등록 후 https://kmong.com/gig/XXXXXX (등록 전에는 버튼을 렌더하지 않음)
+  kofi:  'https://ko-fi.com/s/d8d78fecea',
+  youtube:'https://www.youtube.com/@TessFPS',
+  kofiprofile:'https://ko-fi.com/tessfps'
 };
 
+/* ---------------- data: hardware ---------------- */
 /* ---------------- data: hardware ---------------- */
 const CPUS = [
   /* AMD · AM4 */
@@ -687,8 +797,8 @@ const GAMES = {
              note:{kr:'2026-10-23 출시 · 6v6 MP와 DMZ 추출 모드가 CPU를 크게 씁니다. 공개 벤치 표본이 적어 ±20% 오차를 감안하십시오. Ricochet은 커널 수준이라 게임 파일·드라이버를 건드리지 않습니다.',
                    en:'Shipped 2026-10-23 · 6v6 MP and DMZ extraction load the CPU hard. Public data is thin, so allow ±20%. Ricochet is kernel-level: no game file or driver is touched.'}},
   deltaforce:{name:'Delta Force',          file:'DeltaForce', engine:'Unreal Engine 4', cpuRef:195, gpuRef:210, conf:'low', tag:'EXTRACTION', rows:9,
-             note:{kr:'UE4 대형 전장(Warfare 64인 · Operations 추출). 1080p에서는 GPU보다 CPU가 먼저 막히고, 레이 트레이싱을 끄면 30~50%가 돌아옵니다. ACE는 커널 안티치트라 파일·레지스트리를 건드리지 않습니다.',
-                   en:'UE4 large-scale battles (64-player Warfare, Operations extraction). At 1080p the CPU binds before the GPU, and turning ray tracing off returns 30–50%. ACE is a kernel anti-cheat: no file or registry is touched.'}}
+             note:{kr:'UE4 대형 전장(Warfare 64인 · Operations 추출). FHD에서는 GPU보다 CPU가 먼저 막히고, 레이 트레이싱을 끄면 30~50%가 돌아옵니다. ACE는 커널 안티치트라 파일·레지스트리를 건드리지 않습니다.',
+                   en:'UE4 large-scale battles (64-player Warfare, Operations extraction). At FHD the CPU binds before the GPU, and turning ray tracing off returns 30–50%. ACE is a kernel anti-cheat: no file or registry is touched.'}}
 };
 const GAME_ORDER = ['pubg','valorant','wardogs','cs2','apex','ow2','codmw4','deltaforce'];
 
@@ -721,7 +831,8 @@ const FREE_ROWS = {
   cs2: [
     {k:{kr:'화면 모드',en:'Display mode'}, v:{kr:'전체 화면 (배타적)',en:'Fullscreen (exclusive)'},
      why:{kr:'창 모드는 DWM 합성으로 한 프레임을 더합니다.',en:'Borderless adds a frame through DWM composition.'}},
-    {k:{kr:'해상도',en:'Resolution'}, v:{kr:'1920×1080 (4:3 선호 시 1280×960)',en:'1920×1080 (or 1280×960 4:3)'},
+    {k:{kr:'해상도',en:'Resolution'}, v:{kr:'1920×1080 (4:3 선호 시 1280×960)',en:'1920×1080 (or 1280×960 4:3)'}, by:'res',
+     vqhd:{kr:'2560×1440 (4:3 선호 시 1920×1440)',en:'2560×1440 (or 1920×1440 4:3)'},
      why:{kr:'스트레치 비율은 취향이지만, 배타적 전체 화면은 유지하십시오.',en:'Aspect is taste; exclusive fullscreen is not.'}},
     {k:{kr:'MSAA',en:'MSAA'}, v:{kr:'4x',en:'4x'},
      why:{kr:'CMAA2는 경계를 흐립니다. 4x가 판독과 비용의 균형점입니다.',en:'CMAA2 softens edges; 4x is the cost/readability point.'}}
@@ -744,111 +855,221 @@ const FREE_ROWS = {
   ],
   codmw4: [
     {k:{kr:'해상도 스케일',en:'Resolution scale'}, v:{kr:'100 (네이티브)',en:'100 (native)'},
-     why:{kr:'100 아래로 내리면 GPU 부하는 줄지만 먼 거리 판독이 먼저 무너집니다. 1080p 경쟁 세팅은 100 고정입니다.',en:'Dropping below 100% cuts GPU cost but kills long-range readability first. Keep 100 at 1080p.'}},
+     why:{kr:'100 아래로 내리면 GPU 부하는 줄지만 먼 거리 판독이 먼저 무너집니다. 경쟁 세팅은 100 고정입니다.',en:'Dropping below 100% cuts GPU cost but kills long-range readability first. Keep 100 in competitive play.'}},
     {k:{kr:'업스케일링 (DLSS 4.5 / FSR)',en:'Upscaling (DLSS 4.5 / FSR)'}, v:{kr:'끄기 (모자랄 때 품질)',en:'Off (Quality if short)'},
      why:{kr:'MW4는 DLSS 4.5와 프레임 생성을 지원하지만 생성 프레임은 입력 지연을 늘립니다. 경쟁전은 끄고, DMZ 대형 맵에서만 품질 모드를 쓰십시오.',en:'MW4 ships DLSS 4.5 and frame generation, but generated frames add input latency. Off in MP; Quality only on the big DMZ maps.'}},
     {k:{kr:'안티앨리어싱',en:'Anti-aliasing'}, v:{kr:'SMAA T2X',en:'SMAA T2X'},
      why:{kr:'필름 AA는 경계를 흐리고 한 프레임을 더합니다. SMAA T2X가 판독과 비용의 균형점입니다.',en:'Filmic AA blurs edges and adds a frame; SMAA T2X is the readability/cost balance.'}}
   ],
   deltaforce: [
-    {k:{kr:'슈퍼 레졸루션',en:'Super resolution'}, v:{kr:'끄기 (1080p는 CPU 병목)',en:'Off (CPU-bound at 1080p)'},
-     why:{kr:'1080p에서는 업스케일링을 켜도 CPU가 먼저 막힙니다. 1440p 이상에서만 품질 모드를 쓰십시오.',en:'At 1080p the CPU binds before the GPU, so upscaling buys little. Quality only at 1440p and above.'}},
+    {k:{kr:'슈퍼 레졸루션',en:'Super resolution'}, v:{kr:'끄기 (FHD는 CPU 병목)',en:'Off (CPU-bound at FHD)'}, by:'res',
+     vqhd:{kr:'품질 모드 (QHD는 GPU 병목)',en:'Quality (GPU-bound at QHD)'},
+     why:{kr:'FHD에서는 업스케일링을 켜도 CPU가 먼저 막힙니다. QHD 이상에서만 품질 모드를 쓰십시오.',en:'At FHD the CPU binds before the GPU, so upscaling buys little. Quality only at 1440p and above.'},
+     whyqhd:{kr:'1440p에서는 GPU가 먼저 막히므로 품질 모드가 이득입니다. FHD에서는 끄십시오.',en:'At 1440p the GPU binds first, so Quality pays off. Turn it off at FHD.'}},
     {k:{kr:'레이 트레이싱',en:'Ray tracing'}, v:{kr:'끄기',en:'Off'},
      why:{kr:'끄면 30~50%가 돌아옵니다. 반사는 교전 판독에 기여하지 않습니다.',en:'Turning it off returns 30–50%; reflections do not help you read a fight.'}},
     {k:{kr:'안티앨리어싱',en:'Anti-aliasing'}, v:{kr:'끄기 (TAA 금지)',en:'Off (no TAA)'},
-     why:{kr:'TAA 계열은 이동 중 잔상을 남깁니다. 계단 현상은 감수하고 경계를 살리는 편이 낫습니다.',en:'TAA smears while you move; sharper edges are the better trade at 1080p.'}}
+     why:{kr:'TAA 계열은 이동 중 잔상을 남깁니다. 계단 현상은 감수하고 경계를 살리는 편이 낫습니다.',en:'TAA smears while you move; sharper edges are the better trade.'}}
   ]
 };
+/* ---------------- 잠긴 행의 '항목명'만 공개 ----------------
+   값(권장 수치)과 이유는 PRO 리포트에만 있다. 여기에는 이름만 둔다.
+   ingame: [NVIDIA 목록, AMD 목록(Reflex 행 제외)] — 앞 3행은 무료 공개분이라 제외. */
+const LOCKED_INGAME = {
+  pubg: [
+    [['그림자','Shadows'],['효과','Effects'],['시야 거리','View distance'],['DirectX','DirectX'],['NVIDIA Reflex','NVIDIA Reflex'],['프레임 제한','Frame cap']],
+    [['그림자','Shadows'],['효과','Effects'],['시야 거리','View distance'],['DirectX','DirectX'],['프레임 제한','Frame cap']]
+  ],
+  valorant: [
+    [['NVIDIA Reflex','NVIDIA Reflex'],['프레임 제한','Frame cap'],['실험적 그래픽 기능','Experimental graphics']],
+    [['프레임 제한','Frame cap'],['실험적 그래픽 기능','Experimental graphics']]
+  ],
+  wardogs: [
+    [['레이 트레이싱 · 루멘','RT / Lumen'],['텍스처','Textures'],['NVIDIA Reflex','NVIDIA Reflex'],['프레임 제한','Frame cap']],
+    [['레이 트레이싱 · 루멘','RT / Lumen'],['텍스처','Textures'],['프레임 제한','Frame cap']]
+  ],
+  cs2: [
+    [['텍스처 · 셰이더 · 그림자','Texture / shader / shadow'],['모델 · 텍스처 디테일','Model detail'],['선수 대비 강조','Player contrast'],['NVIDIA Reflex','NVIDIA Reflex'],['fps_max','fps_max']],
+    [['텍스처 · 셰이더 · 그림자','Texture / shader / shadow'],['모델 · 텍스처 디테일','Model detail'],['선수 대비 강조','Player contrast'],['fps_max','fps_max']]
+  ],
+  apex: [
+    [['앰비언트 오클루전','Ambient occlusion'],['적응형 해상도','Adaptive resolution'],['NVIDIA Reflex','NVIDIA Reflex'],['프레임 제한','Frame cap'],['페이지 파일','Page file']],
+    [['앰비언트 오클루전','Ambient occlusion'],['적응형 해상도','Adaptive resolution'],['프레임 제한','Frame cap'],['페이지 파일','Page file']]
+  ],
+  ow2: [
+    [['안티앨리어싱','Anti-aliasing'],['감소된 버퍼링','Reduce buffering'],['NVIDIA Reflex','NVIDIA Reflex'],['프레임 제한','Frame cap']],
+    [['안티앨리어싱','Anti-aliasing'],['감소된 버퍼링','Reduce buffering'],['프레임 제한','Frame cap']]
+  ],
+  codmw4: [
+    [['화면 모드','Display mode'],['텍스처 해상도','Texture resolution'],['볼류메트릭 연기 · 안개','Volumetric smoke / fog'],['레이 트레이싱','Ray tracing'],['앰비언트 오클루전 · GI','Ambient occlusion / GI'],['NVIDIA Reflex','NVIDIA Reflex'],['프레임 제한','Frame cap'],['온디맨드 텍스처 스트리밍','On-demand texture streaming']],
+    [['화면 모드','Display mode'],['텍스처 해상도','Texture resolution'],['볼류메트릭 연기 · 안개','Volumetric smoke / fog'],['레이 트레이싱','Ray tracing'],['앰비언트 오클루전 · GI','Ambient occlusion / GI'],['프레임 제한','Frame cap'],['온디맨드 텍스처 스트리밍','On-demand texture streaming']]
+  ],
+  deltaforce: [
+    [['화면 모드','Display mode'],['해상도','Resolution'],['앰비언트 오클루전','Ambient occlusion'],['그림자 맵','Shadow map'],['NVIDIA Reflex','NVIDIA Reflex'],['프레임 제한 (인매치)','Frame cap (in match)']],
+    [['화면 모드','Display mode'],['해상도','Resolution'],['앰비언트 오클루전','Ambient occlusion'],['그림자 맵','Shadow map'],['프레임 제한 (인매치)','Frame cap (in match)']]
+  ]
+};
+const LOCKED_DRIVER_NV = [['저지연 모드','Low Latency Mode'],['전원 관리 모드','Power management'],['텍스처 필터링 품질','Texture filtering quality'],['셰이더 캐시 크기','Shader cache size'],['수직 동기 / G-Sync','V-Sync / G-Sync']];
+const LOCKED_DRIVER_NV_DLSS = LOCKED_DRIVER_NV.concat([['DLSS 슈퍼 해상도','DLSS Super Resolution']]);
+const LOCKED_DRIVER_AMD = [['Radeon Anti-Lag 2','Radeon Anti-Lag 2'],['Enhanced Sync','Enhanced Sync'],['표면 형식 최적화','Surface format optimization'],['테셀레이션','Tessellation'],['Radeon Chill · Boost','Radeon Chill / Boost']];
+const LOCKED_WIN = [['전원 옵션','Power plan'],['게임 모드','Game Mode'],['HAGS','HAGS'],['MPO','MPO'],['텔레메트리 정책','Telemetry policy'],['백그라운드 앱','Background apps'],['Nagle 알고리즘','Nagle (TcpAckFrequency)'],['DNS','DNS']];
 
+/* TESS 실측 PC — 확인된 환경 스펙만. 실측 FPS 수치는 아직 없으므로 지어내지 않고 문구로 안내한다. */
+const TESS_PC = [
+  {k:{kr:'CPU',en:'CPU'}, v:{kr:'AMD Ryzen 5 5600X · 6코어 12스레드 · 3.70 GHz',en:'AMD Ryzen 5 5600X · 6C 12T · 3.70 GHz'}},
+  {k:{kr:'메인보드',en:'MAINBOARD'}, v:{kr:'ASUS ROG STRIX B550-A GAMING',en:'ASUS ROG STRIX B550-A GAMING'}},
+  {k:{kr:'메모리',en:'MEMORY'}, v:{kr:'32 GB',en:'32 GB'}},
+  {k:{kr:'그래픽 카드',en:'GRAPHICS'}, v:{kr:'NVIDIA GeForce RTX 3070 · 8 GB',en:'NVIDIA GeForce RTX 3070 · 8 GB'}},
+  {k:{kr:'모니터',en:'MONITOR'}, v:{kr:'240 Hz',en:'240 Hz'}},
+  {k:{kr:'운영체제',en:'OS'}, v:{kr:'Windows 11 Pro · 빌드 26200',en:'Windows 11 Pro · build 26200'}}
+];
 /* ---------------- i18n ---------------- */
 const T = {
   kr:{
-    h1:'사양은 그대로, <em>프레임타임</em>만 다시 짠다.',
-    lede:'게임 · CPU · GPU · 메모리 네 가지만 고르면 지금 조합의 병목과 예상 프레임을 1분 안에 계산합니다. 진단과 인게임 핵심 3행은 무료로 열어 두었고, 나머지 세팅과 이 사양에 맞춘 .bat은 유료 버전에 담았습니다.',
-    chips:['안티치트 미접촉','복원 지점 자동 생성','전체 롤백 포함','외부 전송 없음'],
-    cfgTitle:'입력', cfgStep:'STEP 1–4',
-    step1:'게임', step2:'CPU', step3:'GPU', step4:'메모리 · 모니터 · 증상',
+    h1:'내 사양의 병목을 1분 안에, <em>진단 리포트</em>로.',
+    lede:'게임 · CPU · GPU · 메모리 · 해상도 · 모니터를 고르면, 그 조합에서 프레임을 막는 쪽이 CPU인지 GPU인지, 예상 FPS 범위와 1% Low, 그리고 이 사양에 맞는 세팅표를 1분 안에 뽑아 줍니다. 진단과 인게임 핵심 3행, 안전 .bat 코드 전체는 무료로 공개합니다.',
+    chips:['모델 추정 ±15% · 실측값 아님','안티치트 미접촉','.bat 코드 전체 공개','외부 전송 없음'],
+    cfgTitle:'내 사양 입력', cfgStep:'STEP 1–4',
+    step1:'게임', step2:'CPU', step3:'GPU', step4:'메모리 · 모니터 · 해상도 · 증상',
+    pick:'미선택',
+    gameHint:'게임을 고르면 엔진별 주의점을 여기에 표시합니다.',
     symDrops:'교전 시 프레임 드랍', symInput:'인풋랙', symStutter:'미세 스터터링',
-    run:'진단 실행', hint:'입력값 기준 실시간 계산 · FHD 1920×1080 가정',
-    repTitle:'진단 리포트',
-    perf:'예상 성능 · FHD 경쟁 세팅',
+    resLbl:'해상도', symLbl:'증상',
+    curFpsLabel:'현재 평균 FPS (선택)',
+    curFpsPh:'예: 140',
+    curFpsHint:'입력하면 진단 결과에서 예상 범위와 나란히 비교해 줍니다.',
+    run:'내 사양 진단하기', hint:'모든 계산은 브라우저 안에서 · 외부 전송 없음',
+    repTitle:'진단 리포트', confIdle:'진단 전',
+    preNo:'STEP 02 · REPORT',
+    preTitle:'아직 진단 전입니다',
+    preBody:'위 STEP 1–4에서 내 사양을 고르고 <b>[내 사양 진단하기]</b>를 누르면, 이 자리에 병목 · 예상 FPS 범위 · 맞춤 세팅표가 열립니다. 미리 계산된 기본값은 없습니다.',
+    preReady:'모든 항목을 골랐습니다 — [내 사양 진단하기]를 눌러 주세요.',
+    preMiss:'아직 고르지 않은 항목이 있습니다:',
+    preCurHint:'현재 평균 FPS를 알고 있으면 STEP 4의 입력칸에 적어 주세요. 진단 후 예상 범위와 나란히 비교해 드립니다.',
+    perf:'예상 평균 FPS 범위',
+    estNote:'모델 추정 ±15%', estNoteLow:'모델 추정 ±20% · 표본 부족',
     low:'1% LOW', ft:'프레임타임', tick:'FT 편차',
     balance:'병목 밸런스', target:'모니터 / 상한',
-    refresh:'모니터 주사율', est:'예상 평균', gap:'목표 대비', cap:'권장 프레임 상한',
-    next:'다음 단계',
+    refresh:'모니터 주사율', estRange:'예상 범위', gap:'목표 대비 (중심값)', cap:'권장 프레임 상한',
+    next:'다음 단계', bind:'병목 쪽', head:'여유',
+    curCmpHead:'내 현재 평균 FPS', curCmpVs:'vs 예상 범위',
+    curCmpEmpty:'현재 평균 FPS를 STEP 4에 입력하면 예상 범위와 나란히 비교해 드립니다.',
+    curLow:'예상 범위보다 낮습니다 — 세팅 정리로 회수할 여지가 큽니다.',
+    curIn:'예상 범위 안입니다 — 모델 추정이 실제와 맞는 구간입니다.',
+    curHigh:'예상 범위보다 높습니다 — 측정 장면이 다르거나, 모델이 이 조합을 낮게 잡았을 수 있습니다.',
     tableTitle:'맞춤 세팅표',
-    freeTag:'FREE 3', proTag:'PRO', freeRows:'무료 공개 3행 / 전체 {n}행',
-    lockedItem:'유료 버전에서 공개', lockedWhy:'이 사양에 맞춘 값과 이유가 전체 {n}행에 들어 있습니다.',
-    lockHidden:'+ {n}행 잠김',
-    lockHead:'전체 세팅과 .bat은 유료 버전입니다',
-    lockBody:'지금 화면의 병목 진단과 인게임 3행은 그대로 무료입니다. 유료 버전에서 나머지 {n}행(드라이버 · Windows 포함)과 이 사양 · 게임에 맞춰 생성된 복원 지점 · 롤백 포함 .bat이 열립니다.',
-    priceK:'₩9,900 · 크몽', priceKSub:'국내 결제',
-    priceG:'$9.99 · Ko-fi', priceGSub:'GLOBAL / CARD',
-    batTitle:'안전 .bat 스크립트',
-    batLockHead:'.bat 스크립트는 유료 버전에 있습니다',
-    batLockBody:'구매 후 받는 파일에서 이 사양 · 게임에 맞춘 스크립트를 코드 전체 미리보기로 확인하고 그대로 내려받습니다. 메뉴는 1 적용 · 2 원상복구 · 3 종료입니다.',
-    buyTitle:'무엇이 열리나',
-    buyChip:'₩9,900 · $9.99',
-    krTag:'국내 · 크몽', krSub:'카드 · 계좌이체 · 카카오페이',
-    enTag:'GLOBAL · Ko-fi', enSub:'CARD · PayPal',
-    item1:'전체 {n}행 세팅표 — 인게임 · 드라이버 · Windows',
-    item2:'이 사양 · 게임 전용 .bat (복원 지점 · 롤백 포함)',
-    item3:'스크립트 전체 코드 미리보기 + 다운로드',
-    item4:'KR / EN 동시 수록, 브라우저만 있으면 실행',
-    buy:'구매하기', buySoon:'크몽 상품 준비 중',
-    buySoonToast:'크몽 등록이 끝나면 이 버튼이 열립니다. 지금은 Ko-fi에서 카드로 구매할 수 있습니다.',
-    buyNote:'결제 후 받은 파일 + 라이선스 키 1개',
-    buyHonest:'<b>솔직하게</b> — 예상 FPS는 공개 벤치마크와 하드웨어 지표를 조합한 모델 추정치로 ±10~15%(표본이 적은 타이틀 ±20%) 벌어집니다. 프레임 상승 수치를 보장하지 않습니다. 이 앱은 게임 파일 · 안티치트 · 커널 드라이버를 건드리지 않고, 바꾼 값은 .bat 안의 원상복구로 되돌립니다.',
+    freeTag:'FREE 3', proTag:'PRO',
+    freeRows:'전체 {n}행 · 무료 공개 3행 · 잠긴 {k}행은 항목명까지 공개(값만 잠금)',
+    ingameRest:'나머지',
+    lockHidden:'+ {n}행의 권장 값과 이유는 PRO 리포트에 있습니다 — 드라이버 · Windows 포함',
+    lockHead:'나머지 {n}행의 권장 값과 이유는 PRO 리포트에 있습니다',
+    lockBody:'진단 결과와 인게임 핵심 3행은 여기까지 무료입니다. PRO 리포트에서 이 사양 · 게임 기준 전체 {n}행의 권장 값과 이유(드라이버 · Windows 포함)를 엽니다. 안전 .bat은 보너스로 포함됩니다.',
+    priceKo:'$9.99 · Ko-fi에서 바로 받기', priceKoSub:'CARD · PayPal · 즉시 구매',
+    seeUnlock:'무엇이 열리는지 보기',
+    batTitle:'안전 .bat 스크립트', batSub:'보너스 · 코드 전체 공개',
+    batSafe:'<b>안티치트 미접촉</b> — Vanguard · BattlEye · VAC · EAC · Ricochet · ACE의 파일 · 프로세스 · 드라이버는 열지도, 읽지도, 건드리지도 않습니다. 스크립트가 바꾸는 것은 전원 옵션 · 게임 모드 · GameDVR/MPO · 텔레메트리 정책 · Nagle · DNS뿐이며, 시작 전에 시스템 복원 지점과 .reg 백업을 만들고 메뉴 [2]로 전부 되돌립니다.',
+    batHashLbl:'SHA-256 · 이 화면 선택값 기준 .bat 원문 (PRO 파일에서 받는 .bat과 바이트 단위로 같음)',
+    batView:'코드 전체 보기',
+    batCopy:'코드 복사', batCopied:'클립보드에 복사했습니다',
+    batDlNote:'다운로드(.bat 파일 저장)는 PRO 리포트 파일에 포함됩니다',
+    codeTitle:'스크립트 전체 코드 미리보기', codeMetaNote:'CRLF · UTF-8 · 관리자 자동 요청',
+    tessTitle:'TESS 실측 PC',
+    tessNote:'<b>실측 수치 안내</b> — 이 PC로 잰 전후 프레임 수치는 지금 측정 중이라 아직 싣지 않았습니다. 측정이 끝나면 이 자리에 지어내지 않고 그대로 올립니다. 위의 예상 FPS 범위는 실측값이 아니라 모델 추정치(±15%)입니다.',
+    creatorText:'<b>TESS</b> — FPS 최적화와 실측 콘텐츠를 만드는 크리에이터입니다. 이 PC에서 직접 설정을 바꿔 재고, 이 진단기의 모델도 공개 벤치마크와 제가 쓰는 하드웨어 기준값으로 만들었습니다.',
+    ytBtn:'유튜브 채널 보기',
+    buyTitle:'PRO 리포트에 담기는 것', buyChip:'$9.99 · Ko-fi 즉시 구매',
+    koTag:'PRO 진단 리포트 · 즉시 구매', koSub:'CARD · PayPal · 결제 후 바로 받기',
+    kofiBtn:'Ko-fi에서 구매하기 · $9.99',
+    koNote:'결제 후 받은 파일 + 라이선스 키 1개 · 라이선스는 구매자 1인 개인 사용',
+    krTag:'국내 결제 · 크몽', krVat:'크몽 등록 예정', krSub:'원화 결제 버튼은 아직 없습니다',
+    krStatus:'<b>크몽 상품 등록을 준비 중입니다.</b> 지금은 국내 원화 결제 버튼이 없습니다 — 위의 Ko-fi($9.99, 카드 · PayPal)로 즉시 구매하실 수 있습니다. 크몽에 등록되면 이 자리에 버튼이 열립니다.',
+    policyLine:'<span><b>환불</b> · 디지털 파일(단일 HTML) 특성상 구매 후 환불은 어렵습니다. 결제 전에 무료 진단과 .bat 코드 전체를 먼저 확인해 주세요.</span><span><b>라이선스</b> · 구매자 1인 개인 사용(재판매 · 재배포 · 공유 금지).</span>',
+    item1:'내 사양 · 게임 기준 병목 진단 리포트 전체 (원인 · 예상 범위 · 다음 단계)',
+    item2:'전체 세팅표의 권장 값과 이유 — 인게임 나머지 · 드라이버 · Windows',
+    item3:'보너스: 이 사양 · 게임 전용 .bat 파일 다운로드 (코드는 여기서 미리 공개)',
+    item4:'KR / EN 수록 · 브라우저에서 실행 · 외부 전송 없음',
+    buyHonest:'<b>솔직하게</b> — 예상 FPS 범위는 공개 벤치마크와 하드웨어 지표를 조합한 모델 추정치(±15%, 표본이 적은 타이틀 ±20%)이며 실측값이 아닙니다. 프레임 상승 수치를 보장하지 않습니다. 이 앱은 게임 파일 · 안티치트 · 커널 드라이버를 건드리지 않고, 바꾼 값은 .bat 안의 원상복구로 되돌립니다.',
     f1:'계산 위치', f1v:'브라우저 내부 (전송 없음)',
     f2:'입력 보관', f2v:'세션에만 유지',
-    f3:'문의', f3v:'Ko-fi 메시지',
-    disclaimer:'<b>고지</b> — 예상 FPS는 모델 추정치입니다. 실제 값은 맵 · 패치 · 드라이버 · 씬 복잡도에 따라 달라집니다. 이 도구는 게임 파일 · 안티치트(Vanguard · BattlEye · VAC · EAC · Ricochet · ACE) · 커널 드라이버를 건드리지 않습니다.'
+    f3:'유튜브', f3v:'@TessFPS',
+    f4:'문의', f4v:'Ko-fi 메시지',
+    disclaimer:'<b>고지</b> — 예상 FPS 범위는 모델 추정치이며 실측값이 아닙니다. 실제 값은 맵 · 패치 · 드라이버 · 씬 복잡도에 따라 달라집니다. 이 도구는 게임 파일 · 안티치트(Vanguard · BattlEye · VAC · EAC · Ricochet · ACE) · 커널 드라이버를 건드리지 않습니다.',
+    topBuy:'PRO 진단 리포트', missingToast:'아직 고르지 않은 항목: '
   },
   en:{
-    h1:'Same hardware. <em>Rebuilt frame timing.</em>',
-    lede:'Pick a game, CPU, GPU and memory. You get the bottleneck and the realistic frame ceiling of that exact build in about a minute. The diagnosis and 3 core in-game rows are free; the rest of the table and the .bat are in the paid build.',
-    chips:['No anti-cheat contact','Restore point created','Full rollback included','Nothing leaves the browser'],
-    cfgTitle:'Input', cfgStep:'STEP 1–4',
-    step1:'Game', step2:'CPU', step3:'GPU', step4:'Memory · Monitor · Symptom',
+    h1:'Your build\'s bottleneck, diagnosed in a <em>minute</em>.',
+    lede:'Pick your game, CPU, GPU, memory, resolution and monitor. In about a minute you get which side is binding, the estimated FPS range, the 1% low, and a settings table built for exactly this spec. The diagnosis, 3 core in-game rows and the full .bat code are free.',
+    chips:['Model estimate ±15% · not measured','No anti-cheat contact','Full .bat code public','Nothing leaves the browser'],
+    cfgTitle:'Your build', cfgStep:'STEP 1–4',
+    step1:'Game', step2:'CPU', step3:'GPU', step4:'Memory · Monitor · Resolution · Symptom',
+    pick:'not selected',
+    gameHint:'Pick a game to see its engine notes here.',
     symDrops:'Frame drops in fights', symInput:'Input latency', symStutter:'Micro stutter',
-    run:'RUN DIAGNOSIS', hint:'Live calculation · 1920×1080 competitive assumed',
-    repTitle:'Diagnosis',
-    perf:'ESTIMATED · FHD COMPETITIVE',
+    resLbl:'Resolution', symLbl:'Symptom',
+    curFpsLabel:'Current average FPS (optional)',
+    curFpsPh:'e.g. 140',
+    curFpsHint:'If you enter it, the report compares it with the estimated range.',
+    run:'DIAGNOSE MY BUILD', hint:'Computed in your browser · nothing sent anywhere',
+    repTitle:'Diagnosis report', confIdle:'NOT RUN',
+    preNo:'STEP 02 · REPORT',
+    preTitle:'Not diagnosed yet',
+    preBody:'Pick your build in STEP 1–4 above and press <b>[DIAGNOSE MY BUILD]</b>. The bottleneck, the estimated FPS range and the tuned settings table open right here. No pre-computed answer.',
+    preReady:'Everything is selected — press [DIAGNOSE MY BUILD].',
+    preMiss:'Still missing:',
+    preCurHint:'If you know your current average FPS, type it into STEP 4 — the report will compare it with the estimated range.',
+    perf:'ESTIMATED AVG FPS RANGE',
+    estNote:'MODEL ESTIMATE ±15%', estNoteLow:'MODEL ESTIMATE ±20% · THIN DATA',
     low:'1% LOW', ft:'FRAMETIME', tick:'FT SPREAD',
     balance:'Bottleneck split', target:'Monitor / ceiling',
-    refresh:'Refresh rate', est:'Estimated avg', gap:'Gap to target', cap:'Recommended cap',
-    next:'Next step',
+    refresh:'Refresh rate', estRange:'Estimated range', gap:'Gap to target (center)', cap:'Recommended cap',
+    next:'Next step', bind:'binding', head:'headroom',
+    curCmpHead:'YOUR CURRENT AVG FPS', curCmpVs:'vs EST. RANGE',
+    curCmpEmpty:'Enter your current average FPS in STEP 4 to compare it with the estimated range.',
+    curLow:'Below the estimated range — settings cleanup has real upside.',
+    curIn:'Inside the estimated range — the model agrees with what you see.',
+    curHigh:'Above the estimated range — a different scene, or the model underestimates this build.',
     tableTitle:'Tuned settings',
-    freeTag:'FREE 3', proTag:'PRO', freeRows:'3 of {n} rows free',
-    lockedItem:'in the paid build', lockedWhy:'The value and reasoning for all {n} rows are in the paid build.',
-    lockHidden:'+ {n} rows locked',
-    lockHead:'The full table and the .bat are in the paid build',
-    lockBody:'The bottleneck read and 3 in-game rows stay free. The paid build adds the other {n} rows (driver and Windows included) and a .bat generated for this exact spec with a restore point and rollback.',
-    priceK:'₩9,900 · Kmong', priceKSub:'KOREA',
-    priceG:'$9.99 · Ko-fi', priceGSub:'GLOBAL / CARD',
-    batTitle:'Safe .bat script',
-    batLockHead:'The .bat ships with the paid build',
-    batLockBody:'In the purchased file you read the whole script generated for this spec and game, then download it. Menu: 1 apply, 2 restore, 3 exit.',
-    buyTitle:'What unlocks',
-    buyChip:'₩9,900 · $9.99',
-    krTag:'KOREA · Kmong', krSub:'card · bank transfer · KakaoPay',
-    enTag:'GLOBAL · Ko-fi', enSub:'CARD · PayPal',
-    item1:'All {n} rows — in-game, driver, Windows',
-    item2:'.bat generated for this spec and game (restore point + rollback)',
-    item3:'Full script preview and download',
-    item4:'KR / EN in one file, runs in any browser',
-    buy:'Buy', buySoon:'Kmong listing in progress',
-    buySoonToast:'The Kmong button opens once the listing is approved. Ko-fi works right now with a card.',
-    buyNote:'File + 1 license key after checkout',
-    buyHonest:'<b>Stated plainly</b> — FPS figures are model estimates from public benchmarks and hardware indices, ±10~15% (±20% for titles with thin data). No frame-gain number is promised. The tool never touches game files, anti-cheat or kernel drivers, and every change has a rollback in the .bat.',
+    freeTag:'FREE 3', proTag:'PRO',
+    freeRows:'{n} rows total · 3 free · {k} locked rows show item names (values locked)',
+    ingameRest:'REST',
+    lockHidden:'+ {n} locked rows: values and reasons are in the PRO report — driver and Windows included',
+    lockHead:'Values and reasons for the other {n} rows are in the PRO report',
+    lockBody:'The diagnosis and the 3 core in-game rows are free up to here. The PRO report opens all {n} rows for this spec and game — values and reasons, driver and Windows included. The safe .bat comes along as a bonus.',
+    priceKo:'$9.99 · Get it on Ko-fi', priceKoSub:'CARD · PayPal · instant',
+    seeUnlock:'See what unlocks',
+    batTitle:'Safe .bat script', batSub:'bonus · full code public',
+    batSafe:'<b>No anti-cheat contact</b> — the files, processes and drivers of Vanguard, BattlEye, VAC, EAC, Ricochet and ACE are never opened, read or touched. The script only changes power plan, Game Mode, GameDVR/MPO, telemetry policy, Nagle and DNS; it creates a restore point and .reg backups first and menu [2] reverts everything.',
+    batHashLbl:'SHA-256 · .bat text for this selection (byte-identical to the .bat in the PRO file)',
+    batView:'VIEW FULL CODE',
+    batCopy:'Copy code', batCopied:'Copied to clipboard',
+    batDlNote:'Downloading the .bat file is included in the PRO report file',
+    codeTitle:'Full script preview', codeMetaNote:'CRLF · UTF-8 · self-elevating',
+    tessTitle:'TESS test PC',
+    tessNote:'<b>About measured numbers</b> — before/after frame numbers from this PC are still being measured and are not published yet. When done they go here as measured — never invented. The estimated FPS range above is a model estimate (±15%), not a measurement.',
+    creatorText:'<b>TESS</b> — creator making FPS optimization and measurement content. I change settings on this exact PC and measure them, and the model in this tool is built from public benchmarks and the hardware I actually run.',
+    ytBtn:'Visit the YouTube channel',
+    buyTitle:'What the PRO report includes', buyChip:'$9.99 · instant on Ko-fi',
+    koTag:'PRO DIAGNOSIS REPORT · INSTANT', koSub:'CARD · PayPal · delivered right after checkout',
+    kofiBtn:'Buy on Ko-fi · $9.99',
+    koNote:'File + 1 license key after checkout · license is for one buyer, personal use',
+    krTag:'KOREA · Kmong', krVat:'Kmong listing pending', krSub:'No KRW checkout button yet',
+    krStatus:'<b>The Kmong listing is being prepared.</b> There is no KRW checkout button yet — you can buy right now on Ko-fi above ($9.99, card or PayPal). The Kmong button opens here once the listing is live.',
+    policyLine:'<span><b>Refunds</b> · This is a digital file (single HTML); refunds after purchase are not available. Check the free diagnosis and the full .bat code before paying.</span><span><b>License</b> · one buyer, personal use (no resale, redistribution or sharing).</span>',
+    item1:'Full bottleneck diagnosis report for your spec and game (cause · range · next step)',
+    item2:'Values and reasons for the whole table — remaining in-game, driver, Windows',
+    item3:'Bonus: the .bat for this spec and game (code is public here beforehand)',
+    item4:'KR / EN in one file · runs in any browser · nothing sent anywhere',
+    buyHonest:'<b>Stated plainly</b> — the FPS range is a model estimate from public benchmarks and hardware indices (±15%; ±20% for titles with thin data), not a measurement. No frame-gain number is promised. The tool never touches game files, anti-cheat or kernel drivers, and every change has a rollback in the .bat.',
     f1:'Computed', f1v:'in your browser',
     f2:'Input kept', f2v:'session only',
-    f3:'Contact', f3v:'Ko-fi message',
-    disclaimer:'<b>Note</b> — FPS figures are estimates. Real numbers move with map, patch, driver and scene complexity. This tool never touches game files, anti-cheat (Vanguard, BattlEye, VAC, EAC, Ricochet, ACE) or kernel drivers.'
+    f3:'YouTube', f3v:'@TessFPS',
+    f4:'Contact', f4v:'Ko-fi message',
+    disclaimer:'<b>Note</b> — FPS ranges are model estimates, not measurements. Real numbers move with map, patch, driver and scene complexity. This tool never touches game files, anti-cheat (Vanguard, BattlEye, VAC, EAC, Ricochet, ACE) or kernel drivers.',
+    topBuy:'PRO REPORT', missingToast:'Still missing: '
   }
 };
 
-const state = { game:'pubg', cpu:'5600x', gpu:'3070', ram:32, hz:240, symptom:'drops', lang:'kr', f:{cpu:'all', gpu:'all'} };
+const state = { game:null, cpu:null, gpu:null, ram:null, hz:null, symptom:null, res:'fhd', curFps:'', lang:'kr', done:false, f:{cpu:'all', gpu:'all'} };
 
 const $ = (s)=>{const e=document.querySelector(s); if(!e) throw new Error('missing '+s); return e;};
 const t = (k)=> (T[state.lang][k] !== undefined ? T[state.lang][k] : k);
@@ -856,6 +1077,7 @@ const L = (o)=> (typeof o === 'object' && o !== null && (o.kr || o.en)) ? o[stat
 const cpu = ()=> CPUS.find(c=>c.id===state.cpu);
 const gpu = ()=> GPUS.find(g=>g.id===state.gpu);
 const game = ()=> GAMES[state.game];
+const resLabel = ()=> state.res === 'qhd' ? 'QHD 2560×1440' : 'FHD 1920×1080';
 /* HAGS 프로파일 — Reflex 프레임 페이싱 이득이 큰 세대에서만 켠다 (RTX 40/50) */
 const hagsOk = (p)=> p.brand==='nv' && (p.arch==='Ada' || p.arch==='Blackwell');
 const num = (n)=> Math.round(n).toLocaleString('en-US');
@@ -865,7 +1087,11 @@ const esc = (s)=> String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/
 function compute(){
   const c = cpu(), p = gpu(), g = game();
   const cpuLimit = Math.round(g.cpuRef * Math.pow(c.score/100, 1.02));
-  const gpuLimit = Math.round(g.gpuRef * Math.pow(p.idx/78, 0.9));
+  /* 해상도 보정: QHD(2560×1440)는 픽셀 수 약 1.78배 → GPU 상한을 같은 비율로 나눈다.
+     6GB 이하 VRAM은 1440p에서 텍스처 압박이 추가된다. */
+  const resScale = state.res === 'qhd' ? 1.78 : 1;
+  let gpuLimit = Math.round(g.gpuRef * Math.pow(p.idx/78, 0.9) / resScale);
+  if (state.res === 'qhd' && p.vram <= 6) gpuLimit = Math.round(gpuLimit * 0.93);
   const est = Math.round(Math.min(cpuLimit, gpuLimit) * 0.97);
 
   let lowRatio = 0.605;
@@ -889,12 +1115,14 @@ function compute(){
   if (state.symptom === 'input'){ avgG = [avgG[0]+1, avgG[1]+3]; }
   if (state.symptom === 'drops'){ avgG = [avgG[0]+1, avgG[1]+2]; }
 
-  const afterAvg = [Math.round(est*(1+avgG[0]/100)), Math.round(est*(1+avgG[1]/100))];
-  const afterLow = [Math.round(low*(1+lowG[0]/100)), Math.round(low*(1+lowG[1]/100))];
+  /* 숫자는 이 범위 하나로 통일한다. 중심값(est)은 내부 계산용이고 화면에는 범위만 보여 준다. */
+  const margin = g.conf === 'low' ? 0.20 : 0.15;
+  const estLow = Math.round(est * (1 - margin));
+  const estHigh = Math.round(est * (1 + margin));
   const ft = (fps)=> (1000/fps);
   const gap = Math.round((1 - est/state.hz) * 100);
   const cap = Math.max(60, Math.min(state.hz - 3, Math.round(est*0.96/5)*5));
-  return {c,p,g,cpuLimit,gpuLimit,est,low,type,cpuLoad,gpuLoad,avgG,lowG,afterAvg,afterLow,ft,gap,cap,total:rowTotal(c,p,g)};
+  return {c,p,g,cpuLimit,gpuLimit,est,low,type,cpuLoad,gpuLoad,avgG,lowG,ft,gap,cap,total:rowTotal(c,p,g),margin,estLow,estHigh};
 }
 
 /* 전체 행 수: 인게임 + 드라이버 + Windows (유료판과 같은 규칙) */
@@ -905,10 +1133,312 @@ function rowTotal(c, p, g){
   return ingame + driver + 8;
 }
 
+/* ---------------- .bat builder (PRO 판과 같은 코드를 build.py 가 주입한다) ---------------- */
+/* @shared:bat-builder:start */
+/** SHA-256 (UTF-8 → hex). Web Crypto 없이도 file:// 에서 동작하도록 순수 JS 로 계산한다. */
+function sha256Hex(str){
+  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+             0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+             0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+             0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+             0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+             0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+             0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+             0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const bytes = new TextEncoder().encode(str);
+  const len = bytes.length;
+  const total = ((len + 9 + 63) >> 6) << 6;
+  const buf = new Uint8Array(total);
+  buf.set(bytes);
+  buf[len] = 0x80;
+  const dv = new DataView(buf.buffer);
+  const bits = len * 8;
+  dv.setUint32(total - 8, Math.floor(bits / 4294967296));
+  dv.setUint32(total - 4, bits >>> 0);
+  const w = new Uint32Array(64);
+  const h = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  for (let off = 0; off < total; off += 64){
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4);
+    for (let i = 16; i < 64; i++){
+      const x = w[i-15], y = w[i-2];
+      const s0 = ((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3);
+      const s1 = ((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10);
+      w[i] = (w[i-16] + s0 + w[i-7] + s1) >>> 0;
+    }
+    let a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+    for (let i = 0; i < 64; i++){
+      const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (hh + S1 + ch + K[i] + w[i]) >>> 0;
+      const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      hh = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    h[0] = (h[0] + a) >>> 0; h[1] = (h[1] + b) >>> 0; h[2] = (h[2] + c) >>> 0; h[3] = (h[3] + d) >>> 0;
+    h[4] = (h[4] + e) >>> 0; h[5] = (h[5] + f) >>> 0; h[6] = (h[6] + g) >>> 0; h[7] = (h[7] + hh) >>> 0;
+  }
+  return h.map(x => x.toString(16).padStart(8, '0')).join('');
+}
+function batSha256(){ return sha256Hex(buildBat()); }
+
+function buildBat(){
+  const g = game(), c = cpu(), p = gpu();
+  const kr = state.lang === 'kr';
+  const spec = `${c.name} + ${p.name} + ${state.ram}GB / ${state.hz}Hz / ${state.res === 'qhd' ? 'QHD 2560x1440' : 'FHD 1920x1080'}`;
+  const hagsOn = hagsOk(p);
+
+  const S = kr ? {
+    elev:'  [i] 관리자 권한으로 다시 실행합니다...',
+    title:'TESS 안전 옵티마이저',
+    head1:'무엇을 바꾸는가',
+    touch:['전원 옵션 / 게임 모드 / 백그라운드 앱','MPO / 텔레메트리 정책 / GameDVR 캡처','TCP ack / DNS / (프로파일) HAGS'],
+    no1:'무엇을 건드리지 않는가',
+    no2:['게임 파일 · Vanguard · BattlEye · VAC · EAC · Ricochet · ACE','커널 드라이버 · 서비스 비활성화 · Defender','bcdedit · 타이머 해상도 핵 · 레지스트리 클리너'],
+    restore:'변경 전 복원 지점을 만듭니다. 실패해도 백업 폴더의 .reg로 되돌릴 수 있습니다.',
+    m1:'안전 최적화 적용', m2:'순정 상태로 원상복구', m3:'종료',
+    pick:'  선택', cancel:'취소했습니다. 아무것도 바꾸지 않았습니다.',
+    s1:'시스템 복원 지점', s2:'현재 값 백업', s3:'전원 옵션', s4:'게임 모드 / 백그라운드 앱',
+    s5:'GameDVR / MPO', s6:'시스템 정책 — HAGS · 텔레메트리', s7:'Nagle (TCP ack)', s8:'DNS',
+    root:'관리자 권한 없음 — 일부 항목이 건너뛰어질 수 있습니다.',
+    done:'적용 완료. 재부팅하면 전부 반영됩니다.',
+    r1:'백업에서 복원', r2:'전원 옵션 복원', r3:'정책 · MPO · Nagle · DNS 되돌리기',
+    rdone:'원상복구 완료. 재부팅하면 전부 반영됩니다.',
+    nobk:'이전 백업이 없습니다. Windows 기본값으로 되돌립니다.',
+    confirm:'계속하려면 아무 키나 누르십시오...',
+    hagsOn:'HAGS 켜기 완료 - 재부팅 필요',
+    hagsOff:'이 GPU 프로파일에서는 HAGS를 변경하지 않습니다.',
+    ok:'완료', restore2:'',
+    note:'드라이버 설정(인게임 · NVIDIA 제어판 / AMD 소프트웨어)은 TESS 리포트의 세팅표를 보고 직접 적용하세요.'
+  } : {
+    elev:'  [i] Re-launching with administrator rights...',
+    title:'TESS Safe Optimizer',
+    head1:'What this changes',
+    touch:['Power plan / Game Mode / background apps','MPO / telemetry policy / GameDVR capture','TCP ack / DNS / HAGS (per profile)'],
+    no1:'What this never touches',
+    no2:['Game files, Vanguard, BattlEye, VAC, EAC, Ricochet, ACE','Kernel drivers, services, Defender','bcdedit, timer hacks, registry cleaners'],
+    restore:'A restore point is created first. If it fails, .reg backups in the folder still undo everything.',
+    m1:'Apply safe optimization', m2:'Restore Windows defaults', m3:'Exit',
+    pick:' select', cancel:'Cancelled. Nothing was changed.',
+    s1:'System restore point', s2:'Backup current values', s3:'Power plan', s4:'Game Mode / background apps',
+    s5:'GameDVR / MPO', s6:'System policy - HAGS, telemetry', s7:'Nagle (TCP ack)', s8:'DNS',
+    root:'Not elevated - some steps may be skipped.',
+    done:'Applied. Reboot to make it all take effect.',
+    r1:'Restore from backup', r2:'Restore power plan', r3:'Revert policy, MPO, Nagle, DNS',
+    rdone:'Restored. Reboot to make it all take effect.',
+    nobk:'No previous backup. Falling back to Windows defaults.',
+    confirm:'Press any key to continue...',
+    hagsOn:'HAGS enabled - reboot required',
+    hagsOff:'HAGS is left untouched for this GPU profile.',
+    ok:'done', restore2:'',
+    note:'In-game and driver settings (NVIDIA Control Panel / AMD Software) are applied by hand from the TESS report table.'
+  };
+
+  const hagsBlock = hagsOn ? `reg query "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers" /v HwSchMode >nul 2>&1
+if errorlevel 1 ( > "%BK%\\hags_before.txt" echo 1 ) else ( for /f "tokens=3" %%v in ('reg query "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers" /v HwSchMode 2^>nul ^| findstr /i HwSchMode') do echo %%v> "%BK%\\hags_before.txt" )
+reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers" /v HwSchMode /t REG_DWORD /d 2 /f >nul
+echo       ${S.hagsOn}
+` : `echo       ${S.hagsOff}
+`;
+
+  const hagsRestore = hagsOn ? `
+reg query "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers" /v HwSchMode >nul 2>&1
+if exist "%BK%\\hags_before.txt" (
+    set /p HV=<"%BK%\\hags_before.txt"
+    if defined HV for %%H in (!HV!) do reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers" /v HwSchMode /t REG_DWORD /d %%H /f >nul 2>&1
+)
+` : '';
+
+  const bat = String.raw`@echo off
+chcp 65001 >nul 2>&1
+setlocal EnableExtensions EnableDelayedExpansion
+title ${S.title} - ${g.file}
+mode con: cols=104 lines=44
+
+if /i "%~1"=="--elevated" goto :main
+fltmc >nul 2>&1
+if not errorlevel 1 goto :main
+echo ${S.elev}
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process -FilePath '%~f0' -ArgumentList '--elevated' -Verb RunAs"
+exit /b
+
+:main
+set "BK=%~dp0TESS_backup"
+set "ADMIN=0"
+fltmc >nul 2>&1
+if not errorlevel 1 set "ADMIN=1"
+
+echo ======================================================================
+echo   TESS SAFE OPTIMIZER  ::  ${g.name}
+echo   ${spec}
+echo   profile: ${state.game.toUpperCase()} / build 1.0
+echo ======================================================================
+echo.
+echo   ${S.head1}
+echo     1. ${S.touch[0]}
+echo     2. ${S.touch[1]}
+echo     3. ${S.touch[2]}
+echo.
+echo   ${S.no1}
+echo     - ${S.no2[0]}
+echo     - ${S.no2[1]}
+echo     - ${S.no2[2]}
+echo.
+echo   ${S.restore}
+echo   %BK%
+echo.
+if "%ADMIN%"=="0" echo  [warn] ${S.root}
+echo ----------------------------------------------------------------------
+
+:menu
+echo.
+echo   [1] ${S.m1}
+echo   [2] ${S.m2}
+echo   [3] ${S.m3}
+echo.
+choice /C 123 /N /M "${S.pick}: "
+if errorlevel 3 goto :bye
+if errorlevel 2 goto :restore
+goto :apply
+
+:apply
+echo.
+if not exist "%BK%" mkdir "%BK%" >nul 2>&1
+
+echo [1/8] ${S.s1}
+powershell -NoProfile -ExecutionPolicy Bypass -Command "try { Enable-ComputerRestore -Drive ($env:SystemDrive + '\') -ErrorAction SilentlyContinue; Checkpoint-Computer -Description 'TESS Safe Optimizer' -RestorePointType MODIFY_SETTINGS -ErrorAction Stop; Write-Host '      OK' } catch { Write-Host '      WARN: restore point unavailable - System Protection may be off' }"
+
+echo [2/8] ${S.s2}
+reg export "HKCU\System\GameConfigStore" "%BK%\gameconfigstore.reg" /y >nul 2>&1
+reg export "HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR" "%BK%\gamedvr.reg" /y >nul 2>&1
+reg export "HKLM\SOFTWARE\Microsoft\Windows\Dwm" "%BK%\dwm.reg" /y >nul 2>&1
+reg export "HKCU\Software\Microsoft\GameBar" "%BK%\gamebar.reg" /y >nul 2>&1
+reg export "HKCU\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications" "%BK%\bgapps.reg" /y >nul 2>&1
+for /f "tokens=4" %%a in ('powercfg /getactivescheme') do echo %%a> "%BK%\power_before.txt"
+netsh interface ip show dns > "%BK%\dns_before.txt" 2>&1
+echo       ${S.ok}
+
+echo [3/8] ${S.s3}
+set "ULT="
+for /f "tokens=4" %%a in ('powercfg /list 2^>nul ^| findstr /i "e9a42b02-d5df-448d-aa00-03f14749eb61"') do set "ULT=%%a"
+if not defined ULT for /f "tokens=4" %%a in ('powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61 2^>nul') do set "ULT=%%a"
+if defined ULT ( powercfg -setactive %ULT% >nul 2>&1 ) else ( powercfg -setactive SCHEME_MIN >nul 2>&1 )
+if errorlevel 1 ( echo       [warn] powercfg failed - run as administrator ) else ( echo       ${S.ok} )
+
+echo [4/8] ${S.s4}
+reg add "HKCU\Software\Microsoft\GameBar" /v AllowAutoGameMode /t REG_DWORD /d 1 /f >nul
+reg add "HKCU\Software\Microsoft\GameBar" /v AutoGameModeEnabled /t REG_DWORD /d 1 /f >nul
+reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications" /v GlobalUserDisabled /t REG_DWORD /d 1 /f >nul
+echo       ${S.ok}
+
+echo [5/8] ${S.s5}
+reg add "HKCU\System\GameConfigStore" /v GameDVR_Enabled /t REG_DWORD /d 0 /f >nul
+reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR" /v AppCaptureEnabled /t REG_DWORD /d 0 /f >nul
+reg add "HKLM\SOFTWARE\Microsoft\Windows\Dwm" /v OverlayTestMode /t REG_DWORD /d 5 /f >nul
+echo       ${S.ok}
+
+echo [6/8] ${S.s6}
+${hagsBlock}reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection" /v AllowTelemetry /t REG_DWORD /d 0 /f >nul
+echo       ${S.ok}
+
+echo [7/8] ${S.s7}
+for /f "delims=" %%K in ('reg query "HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces" 2^>nul ^| findstr "{"') do (
+    reg add "%%K" /v TcpAckFrequency /t REG_DWORD /d 1 /f >nul 2>&1
+    reg add "%%K" /v TCPNoDelay /t REG_DWORD /d 1 /f >nul 2>&1
+)
+echo       ${S.ok}
+
+echo [8/8] ${S.s8}
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$i=(Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue | Sort-Object RouteMetric | Select-Object -First 1).InterfaceAlias; if($i){ Set-DnsClientServerAddress -InterfaceAlias $i -ServerAddresses @('1.1.1.1','1.0.0.1'); Write-Host ('      DNS -> 1.1.1.1 / 1.0.0.1  ['+$i+']') } else { Write-Host '      WARN: no default route found' }"
+echo.
+echo ======================================================================
+echo   ${S.done}
+echo   ${S.confirm}
+echo ======================================================================
+pause >nul
+goto :bye
+
+:restore
+echo.
+echo [1/4] ${S.r1}
+if not exist "%BK%" echo       ${S.nobk}
+if exist "%BK%\gameconfigstore.reg" reg import "%BK%\gameconfigstore.reg" >nul 2>&1
+if exist "%BK%\gamedvr.reg" reg import "%BK%\gamedvr.reg" >nul 2>&1
+if exist "%BK%\gamebar.reg" reg import "%BK%\gamebar.reg" >nul 2>&1
+if exist "%BK%\bgapps.reg" reg import "%BK%\bgapps.reg" >nul 2>&1
+reg delete "HKLM\SOFTWARE\Microsoft\Windows\Dwm" /v OverlayTestMode /f >nul 2>&1
+reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection" /v AllowTelemetry /f >nul 2>&1
+echo       ${S.ok}
+${hagsRestore}
+echo [2/4] ${S.r2}
+if exist "%BK%\power_before.txt" (
+    set /p PP=<"%BK%\power_before.txt"
+    if defined PP powercfg -setactive !PP! >nul 2>&1
+) else (
+    powercfg -setactive SCHEME_BALANCED >nul 2>&1
+)
+echo       ${S.ok}
+
+echo [3/4] ${S.r3}
+for /f "delims=" %%K in ('reg query "HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces" 2^>nul ^| findstr "{"') do (
+    reg delete "%%K" /v TcpAckFrequency /f >nul 2>&1
+    reg delete "%%K" /v TCPNoDelay /f >nul 2>&1
+)
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$i=(Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue | Sort-Object RouteMetric | Select-Object -First 1).InterfaceAlias; if($i){ Set-DnsClientServerAddress -InterfaceAlias $i -ResetServerAddresses; Write-Host '      DNS -> DHCP' }"
+reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications" /v GlobalUserDisabled /t REG_DWORD /d 0 /f >nul 2>&1
+echo       ${S.ok}
+echo.
+echo ======================================================================
+echo   ${S.rdone}
+echo ======================================================================
+pause >nul
+goto :bye
+
+:bye
+endlocal
+exit /b 0
+
+REM =====================================================================
+REM  In-game and driver settings: apply by hand from the TESS report
+REM =====================================================================
+REM   ${S.note}
+`;
+
+  return bat.split('\n').map(l=>l.replace(/\s+$/,'')).join('\r\n');
+}
+/* @shared:bat-builder:end */
+
+/* ---------------- code modal ---------------- */
+function highlight(code){
+  return code.split('\n').map(line=>{
+    let h = esc(line);
+    let cls = '';
+    if (/^\s*(REM|rem|::)/.test(line)) cls = 'c';
+    else if (/^:[A-Za-z_]/.test(line)) cls = 'lbl';
+    else if (/^@echo|^(set|if|for|goto|choice|reg|powercfg|netsh|powershell|pause|exit|mode|title|fltmc|chcp|endlocal)/i.test(line)) cls = 'cmd';
+    h = h.replace(/\b(reg|powercfg|netsh|powershell|choice|goto|set|for|if|echo|start|mkdir|exit)\b/g, '<span class="kw">$1</span>');
+    h = h.replace(/(&quot;[^&]*?&quot;)/g, '<span class="str">$1</span>');
+    return `<span class="l ${cls}">${h || ' '}</span>`;
+  }).join('');
+}
+function openCode(){
+  const raw = buildBat();
+  const code = raw.replace(/\r\n/g,'\n');
+  $('#codeBody').innerHTML = highlight(code);
+  $('#codeMeta').textContent = `TESS_Safe_Optimizer_${game().file}.bat · ${Math.round(raw.length/1024)} KB`;
+  $('#codeNote').textContent = t('codeMetaNote') + ' · ' + t('batDlNote');
+  $('#codeModal').classList.add('open');
+  $('#codeModal').setAttribute('aria-hidden','false');
+}
+function closeCode(){
+  $('#codeModal').classList.remove('open');
+  $('#codeModal').setAttribute('aria-hidden','true');
+}
+
 /* ---------------- render: config ---------------- */
 function renderConfig(){
   const cfg = $('#cfg');
-  const c = cpu(), p = gpu(), g = game();
+  const c = state.cpu ? cpu() : null, p = state.gpu ? gpu() : null, g = state.game ? game() : null;
   const optBtn = (on, name, meta, dataAttr)=>
     `<button class="opt" type="button" aria-pressed="${on}" ${dataAttr}>`+
     `<span class="n">${esc(name)}</span><span class="m">${esc(meta)}</span></button>`;
@@ -917,7 +1447,6 @@ function renderConfig(){
     const x = GAMES[id];
     return optBtn(state.game===id, x.btn || x.name, x.tag+' · '+x.engine, `data-k="game" data-v="${id}"`);
   }).join('');
-  /* 하드웨어 목록: 브랜드 필터 + 세대 그룹으로 나눠 찾기 쉽게 */
   const FILTS = {
     cpu: [{v:'all', lab:'ALL'}, {v:'AMD', lab:'AMD'}, {v:'INTEL', lab:'INTEL'}],
     gpu: [{v:'all', lab:'ALL'}, {v:'nv', lab:'NVIDIA'}, {v:'amd', lab:'AMD'}]
@@ -960,36 +1489,43 @@ function renderConfig(){
     `data-k="ram" data-v="${x.v}"`)).join('');
   const hzOpts = HZS.map(x=> optBtn(state.hz===x, x+(x===360?'Hz+':'Hz'),
     x===144?'FHD':x===240?'COMPETITIVE':'ESPORTS', `data-k="hz" data-v="${x}"`)).join('');
+  const RESS = [{v:'fhd', lab:'FHD', meta:'1920×1080'},{v:'qhd', lab:'QHD', meta:'2560×1440'}];
+  const resOpts = RESS.map(x=> optBtn(state.res===x.v, x.lab, x.meta, `data-k="res" data-v="${x.v}"`)).join('');
   const symOpts = SYMPTOMS.map(x=> optBtn(state.symptom===x, t('sym'+x[0].toUpperCase()+x.slice(1)),
     x==='drops'?'CPU / 1%LOW':x==='input'?'LATENCY':'FRAMETIME', `data-k="symptom" data-v="${x}"`)).join('');
 
   cfg.innerHTML = `
     <div class="panel">
-      <div class="panel-head"><span class="step">STEP 1</span><span class="lab">${t('step1')}</span><span class="val">${esc(g.name)}</span></div>
+      <div class="panel-head"><span class="step">STEP 1</span><span class="lab">${t('step1')}</span><span class="val">${g ? esc(g.name) : t('pick')}</span></div>
       <div class="opts g3">${gameOpts}</div>
-      <p class="gamenote"><b>${esc(g.engine)}</b> · ${esc(L(g.note))}</p>
+      <p class="gamenote">${g ? `<b>${esc(g.engine)}</b> · ${esc(L(g.note))}` : t('gameHint')}</p>
     </div>
     <div class="panel">
-      <div class="panel-head"><span class="step">STEP 2</span><span class="lab">${t('step2')}</span><span class="val">${esc(c.name)} · L3 ${c.l3}</span></div>
+      <div class="panel-head"><span class="step">STEP 2</span><span class="lab">${t('step2')}</span><span class="val">${c ? esc(c.name) + ' · L3 ' + c.l3 : t('pick')}</span></div>
       ${filtRow('cpu', CPUS)}
       <div class="optlist"><div class="opts g2">${cpuOpts}</div></div>${lstHint('cpu', CPUS)}
     </div>
     <div class="panel">
-      <div class="panel-head"><span class="step">STEP 3</span><span class="lab">${t('step3')}</span><span class="val">${esc(p.name)} · ${p.vram}GB</span></div>
+      <div class="panel-head"><span class="step">STEP 3</span><span class="lab">${t('step3')}</span><span class="val">${p ? esc(p.name) + ' · ' + p.vram + 'GB' : t('pick')}</span></div>
       ${filtRow('gpu', GPUS)}
       <div class="optlist"><div class="opts g2">${gpuOpts}</div></div>${lstHint('gpu', GPUS)}
     </div>
     <div class="panel">
-      <div class="panel-head"><span class="step">STEP 4</span><span class="lab">${t('step4')}</span><span class="val">${state.ram}GB · ${state.hz}Hz</span></div>
+      <div class="panel-head"><span class="step">STEP 4</span><span class="lab">${t('step4')}</span><span class="val">${state.ram ? state.ram+'GB' : '—'} · ${state.hz ? state.hz+'Hz' : '—'} · ${state.res==='qhd'?'QHD':'FHD'}</span></div>
       <div class="opts g1" style="margin-bottom:6px">${ramOpts}</div>
       <div class="opts g1" style="margin-bottom:6px">${hzOpts}</div>
+      <div class="opts g2" style="margin-bottom:6px">${resOpts}</div>
       <div class="opts g1">${symOpts}</div>
+      <div class="fpsinput">
+        <label for="curFps">${t('curFpsLabel')}</label>
+        <input id="curFps" type="number" inputmode="numeric" min="1" max="1000" step="1" placeholder="${esc(t('curFpsPh'))}" value="${esc(state.curFps)}">
+        <span class="fh">${t('curFpsHint')}</span>
+      </div>
     </div>`;
 
   cfg.querySelectorAll('.fchip').forEach(b=>{
     b.addEventListener('click', ()=>{ state.f[b.dataset.fk] = b.dataset.fv; renderConfig(); });
   });
-
   cfg.querySelectorAll('.opt').forEach(b=>{
     b.addEventListener('click', ()=>{
       const k = b.dataset.k, v = b.dataset.v;
@@ -997,35 +1533,107 @@ function renderConfig(){
       renderAll();
     });
   });
+  const fi = document.getElementById('curFps');
+  if (fi) fi.addEventListener('input', ()=>{
+    state.curFps = fi.value;
+    if (state.done) renderReport();
+  });
 }
 
 /* ---------------- render: report ---------------- */
+function missingSel(){
+  const kr = state.lang === 'kr';
+  const out = [];
+  if (!state.game) out.push(t('step1'));
+  if (!state.cpu) out.push(t('step2'));
+  if (!state.gpu) out.push(t('step3'));
+  if (!state.ram) out.push('RAM');
+  if (!state.hz) out.push(kr ? '모니터' : 'Monitor');
+  if (!state.symptom) out.push(t('symLbl'));
+  return out;
+}
+function renderPreDiag(){
+  const kr = state.lang === 'kr';
+  const miss = missingSel();
+  const items = [
+    [t('step1'), state.game ? (GAMES[state.game].btn || GAMES[state.game].name) : null],
+    [t('step2'), state.cpu ? cpu().name : null],
+    [t('step3'), state.gpu ? gpu().name : null],
+    ['RAM', state.ram ? state.ram+'GB' : null],
+    [kr?'모니터':'Monitor', state.hz ? state.hz+'Hz' : null],
+    [t('resLbl'), state.res==='qhd' ? 'QHD 2560×1440' : 'FHD 1920×1080'],
+    [t('symLbl'), state.symptom ? t('sym'+state.symptom[0].toUpperCase()+state.symptom.slice(1)) : null]
+  ];
+  $('#preDiag').innerHTML = `
+    <div class="pdno">${t('preNo')}</div>
+    <h3>${t('preTitle')}</h3>
+    <p>${t('preBody')}</p>
+    <div class="pdsteps">${items.map(it=>`<span class="${it[1]?'on':''}">${esc(it[0])}${it[1] ? ' · ' + esc(it[1]) : ''}</span>`).join('')}</div>
+    <div class="pdhint">${miss.length ? t('preMiss') + ' ' + esc(miss.join(' · ')) : t('preReady')}<br>${t('preCurHint')}</div>`;
+}
+function renderCurCmp(m){
+  const kr = state.lang === 'kr';
+  const box = $('#curCmp');
+  const raw = String(state.curFps || '').trim();
+  const cur = Number(raw);
+  if (!raw || !isFinite(cur) || cur <= 0){
+    box.className = 'curcmp hint';
+    box.innerHTML = `<div class="ccv">${t('curCmpEmpty')}</div>`;
+    return;
+  }
+  let msg, col;
+  if (cur < m.estLow){ msg = t('curLow'); col = 'var(--red)'; }
+  else if (cur > m.estHigh){ msg = t('curHigh'); col = 'var(--blue)'; }
+  else { msg = t('curIn'); col = 'var(--lime)'; }
+  const top = Math.max(cur, m.estHigh) * 1.12;
+  const p1 = Math.min(100, m.estLow / top * 100), p2 = Math.min(100, m.estHigh / top * 100), pm = Math.min(100, cur / top * 100);
+  box.className = 'curcmp';
+  box.innerHTML = `<div class="cchead"><span>${t('curCmpHead')}</span><b>${num(cur)}</b><span class="vs">${t('curCmpVs')}</span><b>${num(m.estLow)}–${num(m.estHigh)} FPS</b></div>`+
+    `<div class="ccv" style="color:${col}">${msg}</div>`+
+    `<div class="cctrack"><div class="ccband" style="left:${p1}%;width:${Math.max(1,p2-p1)}%"></div><div class="ccmark" style="left:${pm}%"></div></div>`+
+    `<div class="ccscale"><span>0</span><span>${kr?'밴드: 예상 범위 · 세로선: 내 현재값':'band: est. range · line: your current'}</span><span>${num(Math.round(top))}</span></div>`;
+}
+
 function renderReport(){
+  const ready = !!(state.game && state.cpu && state.gpu && state.ram && state.hz && state.symptom);
+  if (!state.done || !ready){
+    $('#preDiag').style.display = '';
+    $('#repWrap').style.display = 'none';
+    renderPreDiag();
+    $('#confChip').textContent = t('confIdle');
+    return;
+  }
+  $('#preDiag').style.display = 'none';
+  $('#repWrap').style.display = '';
+
   const m = compute();
   const c = m.c, p = m.p, g = m.g;
   const kr = state.lang === 'kr';
+  const resTxt = resLabel();
 
-  $('#lblPerf').textContent = t('perf');
-  $('#avgFps').innerHTML = `${num(m.est)}<span class="u">FPS</span>`;
+  $('#lblPerf').textContent = t('perf') + ' · ' + resTxt;
+  $('#avgFps').innerHTML = `${num(m.estLow)}–${num(m.estHigh)}<span class="u">FPS</span>`;
+  $('#estNote').textContent = g.conf === 'low' ? t('estNoteLow') : t('estNote');
   $('#subLow').innerHTML = `<span style="color:var(--dim)">${t('low')}</span> <b>${num(m.low)}</b>`;
   $('#subFt').innerHTML = `<span style="color:var(--dim)">${t('ft')}</span> <b>${m.ft(m.est).toFixed(1)}ms</b>`;
-  $('#subTick').innerHTML = `<span style="color:var(--dim)">${t('tick')}</span> <b>+${(m.ft(m.low)-m.ft(m.est)).toFixed(1)}ms</b>`;
+  $('#subTick').innerHTML = `<span style="color:var(--dim)">${kr?'FT 편차':'FT SPREAD'}</span> <b>+${(m.ft(m.low)-m.ft(m.est)).toFixed(1)}ms</b>`;
+  renderCurCmp(m);
 
   const verdictKr = {
-    cpu:`${g.name} FHD 경쟁 세팅에서 이 조합은 GPU가 아니라 CPU에 묶입니다. CPU 상한 ${num(m.cpuLimit)} FPS 대비 GPU 여력 ${num(m.gpuLimit)} FPS — 지금 사양에서 프레임을 결정하는 건 ${c.name}입니다. 세팅으로 회수할 수 있는 건 평균보다 1% Low 쪽이 큽니다.`,
-    gpu:`${g.name} FHD 경쟁 세팅에서 병목은 ${p.name}입니다. CPU 상한 ${num(m.cpuLimit)} FPS를 GPU가 ${num(m.gpuLimit)} FPS로 끌어내리고 있습니다. 옵션 몇 개를 내리면 ${num(m.afterAvg[1])} FPS 부근까지 회복됩니다.`,
+    cpu:`${g.name} ${resTxt} 기준, 이 조합은 GPU가 아니라 CPU에 묶입니다. 프레임을 결정하는 건 ${c.name}입니다. 세팅으로 회수할 수 있는 건 평균보다 1% Low 쪽이 큽니다.`,
+    gpu:`${g.name} ${resTxt} 기준, 병목은 ${p.name}입니다. 해상도·화질 몇 개를 내리면 평균보다 1% Low가 먼저 올라옵니다.`,
     balanced:`${c.name}와 ${p.name}가 ${g.name}에서 거의 맞물려 있습니다. 한쪽만 바꿔도 다음 병목이 바로 드러나는 구간이라, 지금은 부품 교체보다 세팅 정리가 먼저입니다.`
   };
   const verdictEn = {
-    cpu:`On ${g.name} at 1080p competitive, this build is CPU-bound, not GPU-bound. CPU ceiling ${num(m.cpuLimit)} fps against ${num(m.gpuLimit)} fps of GPU headroom — ${c.name} is what decides your frames. Tuning buys more in the 1% low than in the average.`,
-    gpu:`The bottleneck here is ${p.name}. The CPU could feed ${num(m.cpuLimit)} fps but the GPU lands at ${num(m.gpuLimit)} fps. Dropping a few options recovers most of the way to ~${num(m.afterAvg[1])} fps.`,
+    cpu:`On ${g.name} at ${resTxt}, this build is CPU-bound, not GPU-bound. ${c.name} is what decides your frames. Tuning buys more in the 1% low than in the average.`,
+    gpu:`The bottleneck here is ${p.name}. Dropping a few resolution or quality options lifts the 1% low before the average.`,
     balanced:`${c.name} and ${p.name} are nearly matched on ${g.name}. Swap one part and the next bottleneck shows immediately, so settings cleanup matters more than hardware right now.`
   };
   $('#verdictText').textContent = (kr?verdictKr:verdictEn)[m.type];
 
   const tags = [];
   tags.push(`<span class="tag ${m.type==='cpu'?'hot':'ok'}">${kr?'병목':'BOTTLENECK'}: ${m.type==='cpu'?'CPU':m.type==='gpu'?'GPU':'BALANCED'}</span>`);
-  tags.push(`<span class="tag">${kr?'평균':'AVG'} ${num(m.afterAvg[0])}–${num(m.afterAvg[1])} FPS</span>`);
+  tags.push(`<span class="tag">${kr?'세팅 후 1% LOW':'1% LOW AFTER TUNING'} +${m.lowG[0]}~${m.lowG[1]}%</span>`);
   if (state.ram<=16) tags.push(`<span class="tag hot">16GB → ${kr?'스터터':'stutter'}</span>`);
   if (p.vram<=8) tags.push(`<span class="tag">VRAM ${p.vram}GB</span>`);
   if (g.conf==='low') tags.push(`<span class="tag hot">${kr?'표본 부족':'THIN DATA'}</span>`);
@@ -1038,18 +1646,16 @@ function renderReport(){
   $('#gpuFill').style.width = m.gpuLoad + '%';
   $('#barCpu').className = 'bar ' + (m.cpuLoad>=m.gpuLoad?'hot':'cold');
   $('#barGpu').className = 'bar ' + (m.gpuLoad>m.cpuLoad?'hot':'cold');
-  $('#cpuNote').textContent = `${c.name} · ${kr?'상한':'ceiling'} ${num(m.cpuLimit)} FPS`;
-  $('#gpuNote').textContent = `${p.name} · ${kr?'상한':'ceiling'} ${num(m.gpuLimit)} FPS`;
+  $('#cpuNote').textContent = `${c.name} · ${kr?'부하 추정':'est. load'} · ${m.cpuLoad>=m.gpuLoad?t('bind'):t('head')}`;
+  $('#gpuNote').textContent = `${p.name} · ${kr?'부하 추정':'est. load'} · ${m.gpuLoad>m.cpuLoad?t('bind'):t('head')}`;
 
   const honest = [];
-  const ceilLow = Math.max(60, Math.round(m.est*0.90/5)*5);
-  const ceilHigh = Math.max(ceilLow+10, Math.round(m.est*1.03/5)*5);
   if (m.est < state.hz*0.70){
-    honest.push(kr?`<b>현실 상한</b> ${p.name}로 ${state.hz}Hz 유지는 불가능합니다. FHD ${ceilLow}~${ceilHigh} FPS 안정화가 목표입니다.`:
-                   `<b>Real ceiling</b> ${p.name} cannot hold ${state.hz}Hz here. Aim for a stable ${ceilLow}–${ceilHigh} fps at 1080p.`);
+    honest.push(kr?`<b>현실 상한</b> ${p.name}로 ${state.hz}Hz 유지는 무리입니다. 예상 범위 안에서 안정화하는 것이 목표입니다.`:
+                   `<b>Real ceiling</b> ${p.name} cannot hold ${state.hz}Hz here. Aim to hold steady inside the estimated range.`);
   } else if (m.est < state.hz*0.95){
-    honest.push(kr?`<b>상시 유지 불가</b> ${state.hz}Hz를 계속 채우지는 못합니다. 교전 구간 ${ceilLow}~${ceilHigh} FPS를 바닥으로 잡으십시오.`:
-                   `<b>Not sustained</b> ${state.hz}Hz is not held throughout. Treat ${ceilLow}–${ceilHigh} fps as the floor during fights.`);
+    honest.push(kr?`<b>상시 유지 불가</b> ${state.hz}Hz를 계속 채우지는 못합니다. 교전 구간은 예상 범위 하단을 바닥으로 잡으십시오.`:
+                   `<b>Not sustained</b> ${state.hz}Hz is not held throughout. Treat the low end of the range as the floor during fights.`);
   } else {
     honest.push(kr?`<b>주사율 이미 충족</b> 이 조합은 ${state.hz}Hz를 평균으로 채웁니다. 세팅의 목적은 평균이 아니라 교전 중 1% Low와 프레임타임 편차입니다.`:
                    `<b>Refresh already met</b> This build fills ${state.hz}Hz on average. Tuning here is about the 1% low and frame-time variance in fights, not the average.`);
@@ -1067,8 +1673,8 @@ function renderReport(){
   $('#lblTarget').textContent = t('target');
   $('#tgRefreshL').textContent = t('refresh');
   $('#tgRefresh').textContent = state.hz + ' Hz';
-  $('#tgEstL').textContent = t('est');
-  $('#tgEst').textContent = num(m.est) + ' FPS';
+  $('#tgEstL').textContent = t('estRange');
+  $('#tgEst').textContent = `${num(m.estLow)}–${num(m.estHigh)} FPS`;
   $('#tgGapL').textContent = t('gap');
   $('#tgGap').innerHTML = m.gap > 0
     ? `<span style="color:${m.gap>25?'var(--red)':'var(--amber)'}">−${m.gap}%</span>`
@@ -1077,72 +1683,87 @@ function renderReport(){
   $('#tgCap').textContent = m.cap + ' FPS';
 
   const nxt = [];
-  if (m.type==='cpu' && c.score<140) nxt.push(kr?`CPU: 9800X3D 기준 1% Low +25~35% (추정)`:`CPU: 9800X3D +25–35% on 1% low (est.)`);
+  if (m.type==='cpu' && c.score<140) nxt.push(kr?`CPU: 9800X3D 기준 1% Low +25~35% (모델 추정)`:`CPU: 9800X3D +25–35% on 1% low (model est.)`);
   if (m.type==='gpu' || p.idx<70) nxt.push(kr?`GPU가 다음 병목 — 해상도·화질을 먼저 내리십시오`:`GPU is next — drop resolution/quality first`);
   if (state.ram<=16) nxt.push(kr?`메모리 32GB: 스터터·맵 로딩 개선`:`32GB: fixes stutter and map loads`);
-  if (state.symptom==='input') nxt.push(kr?`지연 체인: Reflex + V-Sync off + 상한 Hz−3`:`Latency chain: Reflex + V-Sync off + cap Hz−3`);
+  if (state.symptom==='input') nxt.push(kr?`지연 체인: Reflex + V-Sync off + 상한 Hz−3`: `Latency chain: Reflex + V-Sync off + cap Hz−3`);
   if (!nxt.length) nxt.push(kr?`모니터 주사율에 맞춘 상한만 유지`:`Hold the cap at refresh and stop there`);
   $('#nextList').innerHTML = nxt.map(x=>`<li>${x}</li>`).join('');
 
   renderTable(m);
   renderBat(m);
+
   $('#confChip').textContent = g.conf==='low'
-    ? (kr?'ESTIMATED · 표본 부족':'ESTIMATED · THIN DATA')
-    : (kr?'MODEL v1.0 · HIGH CONFIDENCE':'MODEL v1.0 · HIGH CONFIDENCE');
+    ? (kr?'모델 추정 ±20% · 표본 부족':'MODEL ESTIMATE ±20% · THIN DATA')
+    : (kr?'모델 추정 ±15%':'MODEL ESTIMATE ±15%');
 }
 
 function renderTable(m){
   const kr = state.lang === 'kr';
   const total = m.total;
+  const p = m.p;
   const free = FREE_ROWS[state.game].map(r=>{
-    let v = r.v;
-    if (r.by === 'vram8') v = (m.p.vram >= 8) ? r.v : {kr:'낮음', en:'Low'};
+    let v = r.v, why = r.why;
+    if (r.by === 'vram8') v = (p.vram >= 8) ? r.v : {kr:'낮음', en:'Low'};
     if (r.by === 'ram')   v = (state.ram <= 16) ? {kr:'낮음', en:'Low'} : r.v;
     if (r.by === 'cpu')   v = (m.c.score < 110) ? {kr:'낮음 (CPU 바운드)', en:'Low (CPU bound)'} : r.v;
-    return {k:r.k, v, why:r.why};
+    if (r.by === 'res' && state.res === 'qhd'){ v = r.vqhd || r.v; why = r.whyqhd || r.why; }
+    return {k:r.k, v, why};
   });
 
-  $('#tableTitle').textContent = t('tableTitle');
-  $('#tableCount').textContent = t('freeRows').replace('{n}', total);
-  $('#tableTags').innerHTML = `<span class="freeTag">${t('freeTag')}</span><span class="proTag">${t('proTag')} ${total-3}</span>`;
+  const ingameLocked = LOCKED_INGAME[state.game][p.brand === 'amd' ? 1 : 0];
+  const driverLocked = p.brand === 'amd' ? LOCKED_DRIVER_AMD : (p.dlss ? LOCKED_DRIVER_NV_DLSS : LOCKED_DRIVER_NV);
+  const lockedCount = ingameLocked.length + driverLocked.length + LOCKED_WIN.length;
 
-  const groupName = {ingame: kr?'인게임':'IN-GAME', driver: kr?'드라이버':'DRIVER', windows: kr?'WINDOWS':'WINDOWS'};
+  $('#tableTitle').textContent = t('tableTitle');
+  $('#tableCount').textContent = t('freeRows').replace('{n}', total).replace('{k}', lockedCount);
+  $('#tableTags').innerHTML = `<span class="freeTag">${t('freeTag')}</span><span class="proTag">${t('proTag')} ${lockedCount}</span>`;
+
+  const groupName = {ingame: kr?'인게임':'IN-GAME', driver: kr?'드라이버 (NVIDIA 제어판 / AMD 소프트웨어)':'DRIVER (NVIDIA CP / AMD SOFTWARE)', windows: kr?'WINDOWS':'WINDOWS'};
   const COLS = '<colgroup><col class="c-idx"><col class="c-item"><col class="c-val"><col class="c-why"></colgroup>';
   const rowHtml = (r, i)=> `<tr><td class="idx">${String(i).padStart(2,'0')}</td>`+
       `<td class="item">${esc(L(r.k))}</td><td class="val">${esc(L(r.v))}</td><td class="why">${esc(L(r.why))}</td></tr>`;
+  const groupRow = (gname, count)=> `<tr class="grouprow"><td colspan="4"><div class="gl"><span class="dot"></span>${gname}<span class="cnt">${count}</span></div></td></tr>`;
+  /* 잠긴 행: 항목명은 그대로 보이고, 값 · 이유만 가린다(값은 파일에 없다). */
+  const maskRow = (n, i)=> `<tr><td class="idx">${String(i).padStart(2,'0')}</td>`+
+      `<td class="item">${esc(state.lang==='kr' ? n[0] : n[1])}</td>`+
+      `<td class="val masked"><span class="lk">🔒</span><span class="lockbar"></span></td>`+
+      `<td class="why masked"><span class="lockbar"></span></td></tr>`;
 
   let html = `<table>${COLS}<thead><tr><th>#</th><th>${kr?'항목':'SETTING'}</th><th>${kr?'권장 값':'VALUE'}</th><th>${kr?'이유':'WHY'}</th></tr></thead><tbody>`;
-  html += `<tr class="grouprow"><td colspan="4"><div class="gl"><span class="dot"></span>${groupName.ingame}<span class="cnt">${String(m.g.rows).padStart(2,'0')}</span></div></td></tr>`;
+  html += groupRow(groupName.ingame, String(free.length).padStart(2,'0'));
   free.forEach((r,i)=>{ html += rowHtml(r, i+1); });
   html += '</tbody></table>';
 
+  let idx = 4;
   html += '<div class="lockblock">';
-  html += `<table>${COLS}<tbody class="lockedbody">`;
-  html += `<tr class="grouprow"><td colspan="4"><div class="gl"><span class="dot"></span>${groupName.ingame} / ${groupName.driver} / ${groupName.windows}<span class="cnt">${String(total-3).padStart(2,'0')}</span></div></td></tr>`;
-  for (let i=0;i<5;i++){
-    html += `<tr><td class="idx">${String(4+i).padStart(2,'0')}</td><td class="item">PRO</td><td class="val">•••</td><td class="why">${kr?'•••':'•••'}</td></tr>`;
-  }
-  html += `<tr class="sumrow"><td colspan="4">${t('lockHidden').replace('{n}', total-8)} — ${kr?'드라이버 · Windows 세팅 포함':'driver and Windows included'}</td></tr>`;
+  html += `<table>${COLS}<tbody class="namesonly">`;
+  html += groupRow(groupName.ingame + ' — ' + t('ingameRest'), String(ingameLocked.length).padStart(2,'0'));
+  ingameLocked.forEach(n=>{ html += maskRow(n, idx++); });
+  html += groupRow(groupName.driver, String(driverLocked.length).padStart(2,'0'));
+  driverLocked.forEach(n=>{ html += maskRow(n, idx++); });
+  html += groupRow(groupName.windows, String(LOCKED_WIN.length).padStart(2,'0'));
+  LOCKED_WIN.forEach(n=>{ html += maskRow(n, idx++); });
+  html += `<tr class="sumrow"><td colspan="4">${t('lockHidden').replace('{n}', lockedCount)}</td></tr>`;
   html += '</tbody></table>';
-  html += '<div class="veil"><div class="veilbox">';
-  html += `<div class="lockic">🔒 PRO · ${total-3} ${kr?'행 잠김':'rows locked'}</div>`;
-  html += `<h4>${t('lockHead')}</h4>`;
-  html += `<p>${t('lockBody').replace('{n}', total-3)}</p>`;
-  html += `<div class="price">
-      <a class="pbtn" href="#buy"><span class="p">${t('priceK')}</span><span class="m">${t('priceKSub')}</span></a>
-      <a class="pbtn alt" href="https://ko-fi.com/s/d8d78fecea" target="_blank" rel="noopener"><span class="p">${t('priceG')}</span><span class="m">${t('priceGSub')}</span></a>
-    </div>`;
-  html += `<div class="veilfoot"><a class="linkbtn" href="#buy">${kr?'무엇이 열리는지 보기':'See what unlocks'}</a></div>`;
-  html += '</div></div></div>';
+  html += `<div class="unlockpanel"><div class="veilbox">`+
+    `<div class="lockic">🔒 PRO · ${lockedCount} ${kr?'행 값 잠김':'values locked'}</div>`+
+    `<h4>${t('lockHead').replace('{n}', lockedCount)}</h4>`+
+    `<p>${t('lockBody').replace('{n}', total)}</p>`+
+    `<div class="price"><a class="pbtn alt" href="${BUY.kofi}" target="_blank" rel="noopener"><span class="p">${t('priceKo')}</span><span class="m">${t('priceKoSub')}</span></a></div>`+
+    `<div class="veilfoot"><a class="linkbtn" href="#buy">${t('seeUnlock')}</a></div>`+
+    `</div></div>`;
+  html += '</div>';
   $('#tableHost').innerHTML = html;
 }
 
 function renderBat(m){
   const kr = state.lang === 'kr';
-  const p = m.p;
-  const fname = 'TESS_Safe_Optimizer_' + m.g.file + '.bat';
+  const p = m.p, g = m.g;
+  const fname = 'TESS_Safe_Optimizer_' + g.file + '.bat';
   $('#batName').textContent = fname;
   $('#batTitle').textContent = t('batTitle');
+  $('#batSub').textContent = t('batSub');
   const steps = kr ? [
     ['01','시스템 복원 지점 자동 생성 (실패 시 .reg 백업으로 대체)'],
     ['02','전원 옵션 최고 성능 · 게임 모드 · 백그라운드 앱'],
@@ -1159,84 +1780,89 @@ function renderBat(m){
     ['06','Menu 1 apply / 2 restore / 3 exit']
   ];
   $('#batSteps').innerHTML = steps.map(s=>`<div><span class="k">${s[0]}</span><span>${esc(s[1])}</span></div>`).join('');
-  $('#batSafe').innerHTML = kr
-    ? `<b>바꾸지 않는 것</b> — 게임 파일, 안티치트 6종, 커널 드라이버, Defender, 서비스, bcdedit, 타이머 해상도 핵. 변경 전 값은 스크립트와 같은 위치의 백업 폴더에 저장됩니다.`
-    : `<b>Never touched</b> — game files, the six anti-cheats, kernel drivers, Defender, services, bcdedit, timer-resolution hacks. Every prior value is written to a backup folder beside the script.`;
+  $('#batSafe').innerHTML = t('batSafe');
+
+  const bat = buildBat();
+  const sizeKb = Math.round(bat.length/1024);
+  $('#batHashLbl').textContent = t('batHashLbl');
+  $('#batHash').textContent = batSha256();
   $('#batMeta').innerHTML = `<div class="mono" style="font-size:10px;color:var(--dim);line-height:1.9">
     ${kr?'파일':'FILE'} · ${fname}<br>
-    ${kr?'인코딩 · UTF-8 (한글 깨짐 없음)':'ENC · UTF-8 (no broken Hangul)'} / CRLF<br>
-    ${kr?'권한 · UAC 자동 요청':'RIGHTS · requests UAC elevation'}<br>
-    ${kr?'배포':'SHIP'} · ${kr?'유료 버전 전용':'paid build only'}</div>`;
-
-  $('#batVeilBox').innerHTML = `
-    <div class="lockic">🔒 PRO</div>
-    <h4>${t('batLockHead')}</h4>
-    <p>${t('batLockBody')}</p>
-    <div class="price">
-      <a class="pbtn" href="#buy"><span class="p">${t('priceK')}</span><span class="m">${t('priceKSub')}</span></a>
-      <a class="pbtn alt" href="https://ko-fi.com/s/d8d78fecea" target="_blank" rel="noopener"><span class="p">${t('priceG')}</span><span class="m">${t('priceGSub')}</span></a>
-    </div>
-    <div class="veilfoot"><a class="linkbtn" href="#buy">${state.lang==='kr'?'구매 안내':'How to buy'}</a></div>`;
+    ${kr?'크기':'SIZE'} · ${sizeKb} KB · ${kr?'줄 수':'LINES'} ${bat.split('\r\n').length}<br>
+    ${kr?'인코딩':'ENC'} · UTF-8 / CRLF / chcp 65001<br>
+    ${kr?'권한':'RIGHTS'} · UAC 자동 요청</div>`;
+  $('#batActions').innerHTML = `<button class="btn ghost" type="button" id="batCodeBtn">${t('batView')}</button>`;
+  $('#batCodeBtn').onclick = openCode;
 }
 
 /* ---------------- render: shell ---------------- */
 function renderShell(){
   document.documentElement.lang = state.lang;
   document.title = state.lang==='kr'
-    ? 'TESS FPS Optimizer — 1분 병목 진단 (무료)'
-    : 'TESS FPS Optimizer — 1-minute bottleneck diagnosis (free)';
+    ? 'TESS FPS 진단 리포트 — 내 사양 병목 1분 진단 (무료)'
+    : 'TESS FPS Diagnosis Report — 1-minute bottleneck check (free)';
   const metaDesc = document.querySelector('meta[name="description"]');
   if (metaDesc) metaDesc.setAttribute('content', state.lang==='kr'
-    ? '게임·CPU·GPU·메모리를 고르면 1080p 경쟁 세팅 기준 병목과 예상 프레임을 1분 안에 계산합니다. 진단과 인게임 핵심 3행은 무료, 전체 세팅표(20~25행)와 원클릭 .bat은 유료 버전.'
-    : 'Pick your game, CPU, GPU and memory: get the bottleneck and realistic frame ceiling for 1080p competitive play in a minute. Free diagnosis and 3 core rows; the full table and .bat in the paid build.');
+    ? '내 사양(게임·CPU·GPU·메모리·해상도·모니터)을 고르면 병목과 예상 FPS 범위, 맞춤 세팅표를 1분 안에 계산합니다. 진단과 인게임 3행, 안전 .bat 코드 전체는 무료로 공개합니다.'
+    : 'Pick your game, CPU, GPU, memory, resolution and monitor to get the bottleneck, estimated FPS range and a tuned settings table in a minute. The diagnosis, 3 in-game rows and the full .bat code are free.');
 
   $('#h1').innerHTML = t('h1');
   $('#lede').textContent = t('lede');
-  $('#metaChips').innerHTML = T[state.lang].chips.map((c,i)=>`<span class="mchip ${i===0?'ok':''}"><i></i>${esc(c)}</span>`).join('');
+  $('#metaChips').innerHTML = T[state.lang].chips.map((c,i)=>`<span class="mchip ${i===0?'warn':(i===1?'ok':'')}"><i></i>${esc(c)}</span>`).join('');
   $('#cfgTitle').textContent = t('cfgTitle');
   $('#cfgStep').textContent = t('cfgStep');
   $('#runBtn').textContent = t('run');
   $('#runHint').textContent = t('hint');
   $('#repTitle').textContent = t('repTitle');
-  $('#brandSub').textContent = 'FPS OPTIMIZER';
-  $('#buildTag').textContent = state.lang==='kr' ? 'FREE PREVIEW' : 'FREE PREVIEW';
+  $('#brandSub').textContent = 'FPS DIAGNOSIS';
+  $('#buildTag').textContent = 'FREE';
+  $('#topBuy').textContent = t('topBuy');
 
-  const c = cpu(), p = gpu(), g = game();
-  $('#specLine').innerHTML = `<b>${esc(g.name)}</b> · ${esc(c.name)} · ${esc(p.name)} · ${state.ram}GB · ${state.hz}Hz`;
+  const parts = [];
+  if (state.game) parts.push(GAMES[state.game].btn || GAMES[state.game].name);
+  if (state.cpu) parts.push(cpu().name);
+  if (state.gpu) parts.push(gpu().name);
+  if (state.ram) parts.push(state.ram+'GB');
+  if (state.hz) parts.push(state.hz+'Hz');
+  parts.push(state.res==='qhd' ? 'QHD 2560×1440' : 'FHD 1920×1080');
+  $('#specLine').innerHTML = parts.map((x,i)=> i===0 ? `<b>${esc(x)}</b>` : esc(x)).join(' · ');
 
   $('#btnKR').setAttribute('aria-pressed', String(state.lang==='kr'));
   $('#btnEN').setAttribute('aria-pressed', String(state.lang==='en'));
 
+  // TESS 실측 PC + 제작자
+  $('#tessTitle').textContent = t('tessTitle');
+  $('#tessSpecs').innerHTML = TESS_PC.map(x=>`<div class="cell"><div class="k">${esc(L(x.k))}</div><div class="v">${esc(L(x.v))}</div></div>`).join('');
+  $('#tessNote').innerHTML = t('tessNote');
+  $('#creatorText').innerHTML = t('creatorText');
+  $('#ytLink').textContent = t('ytBtn');
+  $('#ytLink').href = BUY.youtube;
+
   // buy block
-  const total = rowTotal(c, p, g);
-  $('#topBuy').textContent = state.lang==='kr' ? `PRO ${total}행 + .bat` : `PRO ${total} ROWS + .BAT`;
   $('#buyTitle').textContent = t('buyTitle');
   $('#buyChip').textContent = t('buyChip');
+  $('#koTag').textContent = t('koTag');
+  $('#koSub').textContent = t('koSub');
+  $('#koList').innerHTML = [t('item1'), t('item2'), t('item3'), t('item4')].map(x=>`<li>${x}</li>`).join('');
+  $('#kofiBtn').textContent = t('kofiBtn');
+  $('#kofiBtn').href = BUY.kofi;
+  $('#koNote').textContent = t('koNote');
   $('#krTag').textContent = t('krTag');
+  $('#krVat').textContent = t('krVat');
   $('#krSub').textContent = t('krSub');
-  $('#krList').innerHTML = [t('item1'), t('item2'), t('item3'), t('item4')].map(x=>`<li>${x.replace('{n}', total)}</li>`).join('');
-  $('#enTag').textContent = t('enTag');
-  $('#enSub').textContent = t('enSub');
-  $('#enList').innerHTML = [t('item1'), t('item2'), t('item3'), t('item4')].map(x=>`<li>${x.replace('{n}', total)}</li>`).join('');
-  $('#krNote').textContent = t('buyNote');
-  $('#enNote').textContent = t('buyNote');
+  $('#krList').innerHTML = [t('item1'), t('item2'), t('item3'), t('item4')].map(x=>`<li>${x}</li>`).join('');
+  $('#krStatus').innerHTML = t('krStatus');
+  $('#policyLine').innerHTML = t('policyLine');
   $('#buyHonest').innerHTML = t('buyHonest');
-
-  const km = $('#kmongBtn');
-  if (BUY.kmong){
-    km.textContent = t('buy') + ' · ₩9,900';
-    km.onclick = ()=>{ window.location.href = BUY.kmong; };
-  } else {
-    km.textContent = t('buySoon');
-    km.classList.add('soon');
-    km.onclick = ()=> toast(t('buySoonToast'));
-  }
-  $('#kofiBtn').textContent = t('buy') + ' · $9.99';
 
   $('#f1').textContent = t('f1'); $('#f1v').textContent = t('f1v');
   $('#f2').textContent = t('f2'); $('#f2v').textContent = t('f2v');
-  $('#f3').textContent = t('f3'); $('#f3v').textContent = t('f3v');
+  $('#f3').textContent = t('f3'); $('#f3v').textContent = t('f3v'); $('#f3v').href = BUY.youtube;
+  $('#f4').textContent = t('f4'); $('#f4v').textContent = t('f4v'); $('#f4v').href = BUY.kofiprofile;
   $('#disclaimer').innerHTML = t('disclaimer');
+
+  $('#codeTitle').textContent = t('codeTitle');
+  $('#codeCopy').textContent = t('batCopy');
 }
 
 function renderAll(){
@@ -1259,19 +1885,44 @@ document.querySelectorAll('.lang button').forEach(b=>{
   b.addEventListener('click', ()=>{ state.lang = b.dataset.lang; renderAll(); });
 });
 $('#runBtn').addEventListener('click', ()=>{
-  $('#report').scrollIntoView({behavior:'smooth', block:'start'});
+  const miss = missingSel();
+  if (miss.length){
+    toast(t('missingToast') + miss.join(' · '));
+    const cfg = $('#cfg');
+    if (cfg && cfg.getBoundingClientRect().top < 0) window.scrollTo({top: cfg.offsetTop - 70, behavior:'smooth'});
+    return;
+  }
+  state.done = true;
+  renderAll();
+  const rep = $('#report');
+  window.scrollTo({top: rep.getBoundingClientRect().top + window.pageYOffset - 70, behavior:'smooth'});
   const card = document.querySelector('#report .grid3');
   card.style.transition = 'box-shadow .25s';
   card.style.boxShadow = 'inset 0 0 0 1px var(--lime)';
   setTimeout(()=>{ card.style.boxShadow = 'none'; }, 900);
 });
-document.querySelectorAll('a[href="#buy"]').forEach(a=>{
-  a.addEventListener('click', (e)=>{
-    e.preventDefault();
-    const el = $('#buy');
-    window.scrollTo({top: el.getBoundingClientRect().top + window.pageYOffset - 70, behavior:'smooth'});
-  });
+document.addEventListener('click', (e)=>{
+  const a = e.target.closest ? e.target.closest('a[href="#buy"]') : null;
+  if (!a) return;
+  e.preventDefault();
+  const el = $('#buy');
+  window.scrollTo({top: el.getBoundingClientRect().top + window.pageYOffset - 70, behavior:'smooth'});
 });
+$('#codeClose').addEventListener('click', closeCode);
+$('#codeCopy').addEventListener('click', ()=>{
+  const code = buildBat().replace(/\r\n/g,'\n');
+  const done = ()=> toast(t('batCopied'));
+  (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject())
+    .then(done)
+    .catch(()=>{
+      const ta = document.createElement('textarea');
+      ta.value = code; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); done(); }catch(err){}
+      ta.remove();
+    });
+});
+$('#codeModal').addEventListener('click', e=>{ if (e.target === $('#codeModal')) closeCode(); });
+window.addEventListener('keydown', e=>{ if (e.key === 'Escape') closeCode(); });
 
 renderAll();
 </script>

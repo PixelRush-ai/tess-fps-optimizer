@@ -13,7 +13,7 @@ the 3 in-game rows that move most on that exact build.
 - Optional **current average FPS** field → compares your number with the estimated range
 - KR / EN in one page, responsive down to phone width
 - Nothing is pre-computed on load: the report opens only after you pick your build and press the button
-- Everything is computed in the browser. No account, no upload, no tracking
+- **No executable downloads** — everything is computed in the browser. No account, no upload, no tracking
 
 ## Free in this repository
 
@@ -24,20 +24,7 @@ the 3 in-game rows that move most on that exact build.
 | Locked rows — **item names** | ✅ all {n} rows visible | ✅ |
 | Locked rows — **values + reasons** | 🔒 locked | ✅ |
 | Driver + Windows rows | item names only | ✅ values + reasons |
-| Safe `.bat` — **full source code + SHA-256** | ✅ read / copy before buying | ✅ |
-| `.bat` download | — (included in the PRO file) | ✅ |
 | License | — | 1 key per purchase, works offline |
-
-## The safe `.bat` — full code is public before purchase
-
-The exact `.bat` text for your selection is shown in the page with its **SHA-256 hash** (the
-downloaded file in the PRO build is byte-identical, UTF-8 / CRLF). It only changes:
-
-restore point → registry backup → power plan → Game Mode / background apps → GameDVR, MPO →
-telemetry policy → (HAGS on RTX 40/50) → Nagle → DNS. Menu: **1 apply / 2 restore / 3 exit**.
-
-It never opens, reads or touches game files or anti-cheat (Vanguard · BattlEye · VAC · EAC ·
-Ricochet · ACE), kernel drivers, Defender, services, `bcdedit`, or timer-resolution hacks.
 
 ## Numbers, stated plainly
 
@@ -53,13 +40,13 @@ are never invented — the page says so where they will go.
 
 ## PRO report
 
-Bottleneck diagnosis report + every remaining settings row (in-game, driver, Windows) with values
-and reasons + the `.bat` download as a bonus.
+A tailored bottleneck diagnosis report + every remaining settings row (in-game, driver, Windows)
+with values and reasons. No executable files: a single HTML file that runs in the browser.
 
-- Ko-fi $9.99 (card / PayPal, instant): https://ko-fi.com/s/d8d78fecea
-- Kmong ₩9,900 (KR): listing is being prepared — no KR checkout button on the page yet
-- Digital file (single HTML): no refunds after purchase — check the free diagnosis and the full
-  `.bat` code first
+- **KR — Kmong ₩9,900 (first option on the Korean page)**: the listing is being prepared; no KR
+  checkout button is rendered yet. When the listing is live the button opens in that card.
+- **Global — Ko-fi $9.99** (card / PayPal, instant): https://ko-fi.com/s/d8d78fecea
+- Digital file (single HTML): no refunds after purchase — check the free diagnosis first
 - License: one buyer, personal use (no resale / redistribution / sharing)
 
 ## Run it locally
